@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1426">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="인니어학습">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>🇮🇩 인도네시아어 학습 — KPFM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────── */
+:root{
+  --bg:#0d1426;--bg2:#111a33;--surf:#1a2744;--card:#1f2f50;--card2:#243457;
+  --bdr:#2a3d6b;--bdr2:#354d84;
+  --gold:#f0c040;--gold2:#f7d978;--teal:#2ee8c0;--red:#ff5f72;--blue:#4a90e2;
+  --txt:#e8edf8;--txt2:#a8b5d4;--txt3:#6b7fa8;
+  --r:16px;--rs:10px;--sh:0 8px 32px rgba(0,0,0,.45);
+  --nb:64px;--sab:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Noto Sans KR',sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+input,textarea,select{font-family:inherit;outline:none}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+
+/* ── LAYOUT ─────────────────────────────────────── */
+#app{width:100%;height:100%;display:flex;flex-direction:column;position:relative}
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;
+  padding-bottom:calc(var(--nb) + var(--sab) + 8px)}
+.screen.active{display:block}
+
+/* ── TOP BAR ─────────────────────────────────────── */
+.topbar{background:var(--surf);border-bottom:1px solid var(--bdr);
+  padding:12px 16px 10px;display:flex;align-items:center;gap:10px;
+  flex-shrink:0;position:sticky;top:0;z-index:20}
+.topbar-title{flex:1;font-size:18px;font-weight:700}
+.topbar-title span{color:var(--gold)}
+.topbar-sub{font-size:11px;color:var(--txt3);margin-top:1px}
+.topbar-badge{background:var(--gold);color:#111;font-size:11px;font-weight:900;
+  padding:3px 10px;border-radius:20px;white-space:nowrap}
+
+/* search button */
+.search-btn{background:var(--card);border:1px solid var(--bdr);color:var(--txt3);
+  padding:7px 12px;border-radius:var(--rs);font-size:13px;display:flex;align-items:center;gap:5px}
+
+/* ── SEARCH BAR ─────────────────────────────────── */
+.search-bar{background:var(--surf);border-bottom:1px solid var(--bdr);
+  padding:10px 16px;display:none;position:sticky;top:0;z-index:19}
+.search-bar.show{display:block}
+.search-input-wrap{display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1.5px solid var(--bdr);border-radius:var(--rs);
+  padding:8px 12px}
+.search-input-wrap input{flex:1;background:none;color:var(--txt);font-size:14px;border:none}
+.search-input-wrap input::placeholder{color:var(--txt3)}
+.search-clear{background:none;color:var(--txt3);font-size:16px;padding:0 2px}
+
+/* ── BOTTOM NAV ─────────────────────────────────── */
+.bottom-nav{height:var(--nb);background:var(--surf);border-top:1px solid var(--bdr);
+  display:flex;flex-shrink:0;padding-bottom:var(--sab)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;background:none;color:var(--txt3);font-size:10px;font-weight:500;
+  transition:color .2s;position:relative;padding:6px 0}
+.nav-btn.active{color:var(--gold)}
+.nav-btn .ico{font-size:21px;line-height:1}
+.nav-btn::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;background:var(--gold);border-radius:0 0 3px 3px;transition:width .2s}
+.nav-btn.active::after{width:28px}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 18px);
+  background:var(--red);color:#fff;font-size:9px;font-weight:900;
+  width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* ── HOME ───────────────────────────────────────── */
+.hero{background:linear-gradient(155deg,var(--surf),var(--bg2));
+  padding:18px 16px 20px;position:relative;overflow:hidden}
+.hero::before{content:'🇮🇩';position:absolute;right:-8px;top:-8px;font-size:90px;
+  opacity:.08;transform:rotate(-10deg);pointer-events:none}
+.hero-greet{font-size:12px;color:var(--teal);font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.hero-title{font-size:22px;font-weight:900;line-height:1.3;margin-bottom:14px}
+.hero-title em{color:var(--gold);font-style:normal}
+
+.ring-row{display:flex;gap:12px;align-items:center}
+.ring-wrap{position:relative;width:72px;height:72px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:var(--bdr);stroke-width:6}
+.ring-fill{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;
+  transition:stroke-dashoffset .7s ease}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.ring-num{font-size:16px;font-weight:900;color:var(--gold);line-height:1}
+.ring-sub{font-size:9px;color:var(--txt3)}
+.ring-info{flex:1}
+.ring-info .ri-lbl{font-size:12px;color:var(--txt3);margin-bottom:3px}
+.ring-info .ri-val{font-size:20px;font-weight:900;margin-bottom:2px}
+.ring-info .ri-sub{font-size:11px;color:var(--txt2)}
+
+/* streak + motivational */
+.streak-card{margin:14px 16px 0;background:linear-gradient(135deg,rgba(240,192,64,.12),rgba(46,232,192,.08));
+  border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;
+  display:flex;align-items:center;gap:12px}
+.streak-icon{font-size:28px}
+.streak-body{flex:1}
+.streak-num{font-size:20px;font-weight:900;color:var(--gold)}
+.streak-desc{font-size:11px;color:var(--txt2);margin-top:1px}
+
+/* section */
+.sec{padding:14px 16px 0}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sec-title .dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.sec-more{font-size:11px;color:var(--teal);background:none;
+  border:1px solid var(--bdr);border-radius:20px;padding:4px 10px}
+
+/* today preview scroll */
+.preview-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.preview-scroll::-webkit-scrollbar{display:none}
+.prev-card{flex-shrink:0;width:185px;background:var(--card);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:12px 14px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .15s}
+.prev-card:active{transform:scale(.97)}
+.prev-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.prev-card.c-basic::before{background:var(--teal)}
+.prev-card.c-safety::before{background:var(--red)}
+.prev-card.c-daily::before{background:var(--gold)}
+.prev-card.c-supplement::before{background:#a78bfa}
+.prev-card.c-custom::before{background:var(--blue)}
+.prev-card .pc-cat{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.c-basic .pc-cat{color:var(--teal)}.c-safety .pc-cat{color:var(--red)}
+.c-daily .pc-cat{color:var(--gold)}.c-custom .pc-cat{color:var(--blue)}
+.prev-card .pc-indo{font-size:17px;font-weight:900;margin-bottom:3px;line-height:1.2}
+.prev-card .pc-read{font-size:11px;color:var(--gold);margin-bottom:5px}
+.prev-card .pc-kr{font-size:12px;color:var(--txt2)}
+.prev-card .pc-chk{position:absolute;top:10px;right:10px;font-size:14px}
+
+/* cat chips */
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:30px;background:var(--card);border:1px solid var(--bdr);
+  font-size:12px;font-weight:500;color:var(--txt2);cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:5px}
+.chip:active{transform:scale(.96)}
+.chip .cnt{background:var(--bdr2);color:var(--txt3);font-size:9px;padding:1px 5px;border-radius:8px}
+.chip.ab{background:rgba(46,232,192,.12);border-color:var(--teal);color:var(--teal)}
+.chip.as{background:rgba(255,95,114,.12);border-color:var(--red);color:var(--red)}
+.chip.ad{background:rgba(240,192,64,.12);border-color:var(--gold);color:var(--gold)}
+.chip.ac{background:rgba(74,144,226,.12);border-color:var(--blue);color:var(--blue)}
+
+/* ── TODAY 10 ───────────────────────────────────── */
+.today-hdr{background:linear-gradient(155deg,var(--surf),var(--bg2));
+  padding:14px 16px 14px;border-bottom:1px solid var(--bdr)}
+.today-title{font-size:19px;font-weight:900;margin-bottom:3px}
+.today-title em{color:var(--gold);font-style:normal}
+.today-sub{font-size:11px;color:var(--txt3)}
+.prog-bar{height:4px;background:var(--bdr);border-radius:2px;margin-top:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));
+  border-radius:2px;transition:width .5s ease}
+
+.done-banner{margin:14px 16px;background:linear-gradient(135deg,rgba(46,232,192,.12),rgba(240,192,64,.1));
+  border:1px solid var(--teal);border-radius:var(--r);padding:16px;text-align:center;display:none}
+.done-banner.show{display:block}
+.done-banner .db-ico{font-size:38px;margin-bottom:7px}
+.done-banner .db-title{font-size:17px;font-weight:900;color:var(--teal)}
+.done-banner .db-sub{font-size:12px;color:var(--txt2);margin-top:3px}
+.done-banner .db-btn{margin-top:10px;background:var(--teal);color:#111;
+  font-weight:900;font-size:13px;padding:8px 20px;border-radius:var(--rs);width:100%}
+
+.tl-list{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.tl-item{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:12px 14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;
+  transition:border-color .15s}
+.tl-item:active{opacity:.8}
+.tl-item.done{opacity:.52}
+.tl-item.done .tl-num{background:var(--teal);border-color:var(--teal);color:#111}
+.tl-num{width:26px;height:26px;border-radius:50%;background:var(--card2);
+  border:1.5px solid var(--bdr2);display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--txt3);flex-shrink:0}
+.tl-body{flex:1}
+.tl-indo{font-size:17px;font-weight:700;margin-bottom:2px}
+.tl-read{font-size:11px;color:var(--gold);margin-bottom:4px}
+.tl-kr{font-size:13px;color:var(--txt2)}
+.tl-sit{font-size:11px;color:var(--gold);background:rgba(240,192,64,.1);
+  border-radius:6px;padding:3px 7px;margin-top:6px;display:inline-block}
+.tl-chk{font-size:18px;flex-shrink:0;align-self:center}
+
+/* ── LESSON LIST ────────────────────────────────── */
+.filter-row{background:var(--surf);border-bottom:1px solid var(--bdr);
+  padding:10px 16px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
+  position:sticky;top:0;z-index:18}
+.filter-row::-webkit-scrollbar{display:none}
+.fpill{flex-shrink:0;padding:6px 13px;border-radius:20px;background:var(--card);
+  border:1px solid var(--bdr);color:var(--txt3);font-size:12px;font-weight:500;transition:all .15s}
+.fpill.on{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+
+.llist{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.lcard{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);
+  overflow:hidden;cursor:pointer;transition:border-color .15s;position:relative}
+.lcard:active{opacity:.85}
+.lcard-bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+.bar-basic{background:var(--teal)}.bar-safety{background:var(--red)}
+.bar-daily{background:var(--gold)}.bar-custom{background:var(--blue)}
+.bar-supplement{background:#a78bfa}
+.lcard-inner{padding:12px 14px 10px 18px}
+.lcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.lc-indo{font-size:19px;font-weight:900;flex:1;line-height:1.2}
+.lc-badge{font-size:9px;font-weight:700;letter-spacing:.4px;padding:2px 7px;
+  border-radius:8px;flex-shrink:0;text-transform:uppercase;margin-top:3px}
+.bb{background:rgba(46,232,192,.18);color:var(--teal)}
+.bs{background:rgba(255,95,114,.18);color:var(--red)}
+.bd{background:rgba(240,192,64,.18);color:var(--gold)}
+.bc{background:rgba(74,144,226,.18);color:var(--blue)}
+.bsp{background:rgba(167,139,250,.18);color:#a78bfa}
+.lc-read{font-size:11px;color:var(--gold);margin-top:2px}
+.lc-kr{font-size:13px;color:var(--txt2);margin-top:4px}
+.lc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.lc-exbtn{font-size:11px;color:var(--teal);background:none;
+  display:flex;align-items:center;gap:3px}
+.lc-memo{font-size:10px;color:var(--txt3);background:var(--card2);
+  padding:2px 7px;border-radius:7px}
+.lc-ex{display:none;padding:8px 10px;background:var(--card2);border-radius:8px;
+  margin-top:6px;line-height:1.65}
+.lc-ex.open{display:block}
+.lc-ex .ex-tag{font-size:9px;font-weight:700;color:var(--gold);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.lc-ex .ex-indo{font-size:13px;color:var(--txt);font-weight:500}
+.lc-ex .ex-read{font-size:10px;color:var(--gold)}
+.lc-ex .ex-kr{font-size:12px;color:var(--txt2);margin-top:2px}
+.lc-ex .ex-sep{height:1px;background:var(--bdr);margin:7px 0}
+
+/* ── ADD SCREEN ─────────────────────────────────── */
+.add-wrap{padding:14px 16px}
+.add-title{font-size:18px;font-weight:900;margin-bottom:3px}
+.add-sub{font-size:12px;color:var(--txt3);margin-bottom:16px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.flabel{font-size:11px;font-weight:700;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:5px}
+.flabel .req{color:var(--red)}
+.finput,.ftextarea,.fselect{background:var(--card);border:1.5px solid var(--bdr);
+  border-radius:var(--rs);padding:11px 13px;color:var(--txt);font-size:14px;
+  transition:border-color .2s;width:100%}
+.finput:focus,.ftextarea:focus{border-color:var(--gold)}
+.ftextarea{resize:none;height:72px;line-height:1.5}
+.fhint{font-size:10px;color:var(--txt3)}
+.add-btn{background:linear-gradient(135deg,var(--gold),#e8a020);color:#111;
+  font-size:15px;font-weight:900;padding:14px;border-radius:var(--r);
+  transition:transform .15s;width:100%;margin-bottom:20px}
+.add-btn:active{transform:scale(.97)}
+
+.mw-hdr{padding:10px 16px;border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between}
+.mw-hdr-title{font-size:13px;font-weight:700}
+.mw-hdr-cnt{font-size:11px;color:var(--txt3)}
+.mw-item{display:flex;align-items:center;padding:11px 16px;
+  border-bottom:1px solid var(--bdr);gap:10px;cursor:pointer}
+.mw-body{flex:1}
+.mw-indo{font-size:14px;font-weight:700}
+.mw-sub{font-size:11px;color:var(--txt2);margin-top:2px}
+.mw-del{background:rgba(255,95,114,.12);border:1px solid rgba(255,95,114,.25);
+  color:var(--red);font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px}
+.empty{padding:36px 20px;text-align:center;color:var(--txt3)}
+.empty .eico{font-size:44px;margin-bottom:10px}
+.empty .etxt{font-size:13px;line-height:1.6}
+
+/* ── MODAL SHEET ─────────────────────────────────── */
+.overlay{display:none;position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(5px);
+  align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.overlay.closing{animation:ov-out .2s ease forwards}
+@keyframes ov-out{to{opacity:0}}
+.sheet.closing{animation:sh-out .2s ease forwards}
+@keyframes sh-out{to{transform:scale(.93);opacity:0}}
+.sheet{background:var(--surf);border-radius:22px;border:1px solid var(--bdr);
+  padding:0 0 20px;width:100%;max-width:520px;
+  animation:su .25s ease;max-height:88vh;overflow-y:auto}
+@keyframes su{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
+.sh-handle{width:38px;height:4px;background:var(--bdr2);border-radius:2px;margin:11px auto}
+.sh-body{padding:0 18px 10px}
+.sh-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.sh-indo{font-size:28px;font-weight:900;line-height:1.2;margin-bottom:5px}
+.sh-read{font-size:15px;color:var(--gold);font-weight:500;margin-bottom:3px}
+.sh-kr{font-size:16px;color:var(--txt2);margin-bottom:14px}
+.sh-div{height:1px;background:var(--bdr);margin:12px 0}
+.sh-sec{font-size:10px;font-weight:700;color:var(--txt3);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+.sit-item{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rs);
+  padding:11px 13px;margin-bottom:8px}
+.sit-tag{font-size:9px;font-weight:700;color:var(--teal);
+  background:rgba(46,232,192,.1);padding:2px 7px;border-radius:5px;
+  display:inline-block;margin-bottom:5px}
+.sit-indo{font-size:14px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.sit-read{font-size:11px;color:var(--gold);margin-bottom:2px}
+.sit-kr{font-size:12px;color:var(--txt2)}
+.sh-close{width:100%;margin-top:14px;background:var(--card);color:var(--txt);
+  border:1px solid var(--bdr);border-radius:var(--r);padding:12px;
+  font-size:14px;font-weight:700}
+.sh-done-btn{width:100%;margin-top:8px;background:rgba(46,232,192,.15);color:var(--teal);
+  border:1px solid var(--teal);border-radius:var(--r);padding:12px;
+  font-size:14px;font-weight:700}
+.sh-bookmark{position:absolute;top:14px;right:16px;background:none;
+  font-size:22px;color:var(--txt3)}
+.sh-bookmark.on{color:var(--gold)}
+
+/* ── TOAST ───────────────────────────────────────── */
+#toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);
+  background:var(--txt);color:#111;padding:9px 20px;border-radius:28px;
+  font-size:13px;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity .25s;z-index:200;white-space:nowrap;box-shadow:var(--sh)}
+#toast.show{opacity:1}
+
+/* ── INSTALL BANNER ──────────────────────────────── */
+#install-banner{display:none;position:fixed;bottom:calc(var(--nb) + var(--sab));
+  left:0;right:0;padding:12px 16px;background:var(--surf);
+  border-top:1px solid var(--bdr);z-index:30;
+  flex-direction:column;gap:8px}
+#install-banner.show{display:flex}
+.ib-title{font-size:13px;font-weight:700;color:var(--txt)}
+.ib-sub{font-size:11px;color:var(--txt3)}
+.ib-btns{display:flex;gap:8px}
+.ib-install{background:var(--gold);color:#111;font-weight:900;font-size:13px;
+  padding:8px 16px;border-radius:var(--rs);flex:1}
+.ib-dismiss{background:var(--card);color:var(--txt3);font-size:13px;
+  padding:8px 14px;border-radius:var(--rs);border:1px solid var(--bdr)}
+
+/* ── TTS SPEAK BUTTON ─────────────────────────── */
+.speak-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(46,232,192,.12);border:1.5px solid rgba(46,232,192,.35);
+  color:var(--teal);border-radius:30px;
+  padding:4px 11px;font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .15s;gap:5px;
+  white-space:nowrap;flex-shrink:0;
+}
+.speak-btn:active{transform:scale(.93);background:rgba(46,232,192,.25)}
+.speak-btn.speaking{background:rgba(46,232,192,.25);border-color:var(--teal);
+  animation:pulse-teal .7s ease infinite alternate}
+.speak-btn.loading{opacity:.6;cursor:not-allowed}
+@keyframes pulse-teal{from{box-shadow:0 0 0 0 rgba(46,232,192,.4)}to{box-shadow:0 0 0 6px rgba(46,232,192,0)}}
+
+.speak-sm{
+  display:inline-flex;align-items:center;
+  background:none;border:1px solid rgba(46,232,192,.3);
+  color:var(--teal);border-radius:20px;
+  padding:2px 8px;font-size:11px;cursor:pointer;
+  transition:all .15s;gap:3px;flex-shrink:0;
+}
+.speak-sm:active{background:rgba(46,232,192,.15)}
+.speak-sm.speaking{color:var(--teal);border-color:var(--teal);
+  animation:pulse-teal .7s ease infinite alternate}
+
+/* modal speak row */
+.sh-speak-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sh-speak-row .sh-indo{margin-bottom:0;flex:1}
+
+/* today list speak */
+.tl-top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+
+/* lesson card speak */
+.lc-speak-row{display:flex;align-items:center;gap:6px;margin-top:3px}
+
+/* sit speak row */
+.sit-speak-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+
+/* speed control */
+.tts-control{display:flex;align-items:center;gap:6px;margin-top:10px;
+  padding:8px 12px;background:var(--card2);border-radius:var(--rs)}
+.tts-control label{font-size:11px;color:var(--txt3);flex-shrink:0}
+.tts-speed{flex:1;accent-color:var(--teal)}
+.tts-speed-val{font-size:11px;color:var(--teal);font-weight:700;min-width:28px;text-align:right}
+.tts-no-support{font-size:11px;color:var(--red);padding:6px 0;text-align:center}
+
+
+/* EBS & VOCAB category colors */
+.prev-card.c-ebs::before  {background:#f97316}
+.prev-card.c-vocab::before{background:#8b5cf6}
+.c-ebs   .pc-cat{color:#f97316}
+.c-vocab .pc-cat{color:#8b5cf6}
+.bar-ebs  {background:#f97316}
+.bar-vocab{background:#8b5cf6}
+.bebs {background:rgba(249,115,22,.18);color:#f97316}
+.bvoc {background:rgba(139,92,246,.18);color:#8b5cf6}
+
+
+/* VOCAB 단어집 전용 스타일 */
+.lcard.vocab-card .lc-indo{font-size:22px;font-weight:900;color:var(--gold)}
+.lcard.vocab-card .lc-read{font-size:13px;color:var(--gold);font-weight:600;margin-top:3px}
+.lcard.vocab-card .lc-kr  {font-size:15px;color:var(--txt);font-weight:700;margin-top:4px}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar" id="topbar">
+    <div style="flex:1">
+      <div class="topbar-title">🇮🇩 <span>인니어</span> 학습</div>
+      <div class="topbar-sub">KPFM 안전관리자 전용</div>
+    </div>
+    <button class="search-btn" onclick="toggleSearch()" id="search-toggle-btn">🔍</button>
+    <div class="topbar-badge" id="top-badge">오늘 0/10</div>
+  </div>
+
+  <!-- SEARCH BAR -->
+  <div class="search-bar" id="search-bar">
+    <div class="search-input-wrap">
+      <span>🔍</span>
+      <input type="text" placeholder="인도네시아어·한국어 검색…" id="search-input" oninput="onSearch(this.value)">
+      <button class="search-clear" onclick="clearSearch()">✕</button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN: HOME ══════════ -->
+  <div class="screen active" id="sc-home">
+    <div class="hero">
+      <div class="hero-greet" id="greet-txt">좋은 아침입니다! 🌅</div>
+      <div class="hero-title">오늘도 한 걸음,<br><em>인도네시아어</em> 정복!</div>
+      <div class="ring-row">
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle class="ring-track" cx="36" cy="36" r="30"/>
+            <circle class="ring-fill" cx="36" cy="36" r="30" id="ring-fill"
+              stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+          </svg>
+          <div class="ring-label">
+            <div class="ring-num" id="ring-num">0</div>
+            <div class="ring-sub">/ 10</div>
+          </div>
+        </div>
+        <div class="ring-info">
+          <div class="ri-lbl">오늘 학습 진도</div>
+          <div class="ri-val" id="ring-val">시작해 볼까요?</div>
+          <div class="ri-sub" id="ring-sub">오늘의 10문장이 기다려요</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="streak-card">
+      <div class="streak-icon">🔥</div>
+      <div class="streak-body">
+        <div class="streak-num"><span id="streak-num">0</span>일 연속 학습</div>
+        <div class="streak-desc" id="streak-desc">지금 오늘 학습을 시작해 보세요!</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hdr">
+        <div class="sec-title"><div class="dot"></div>오늘의 학습 미리보기</div>
+        <button class="sec-more" onclick="goTab('today')">전체 보기</button>
+      </div>
+      <div class="preview-scroll" id="preview-scroll"></div>
+    </div>
+
+    <div class="sec" style="padding-bottom:16px">
+      <div class="sec-hdr">
+        <div class="sec-title"><div class="dot"></div>카테고리별 학습</div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="goTabFilter('basic')">📗 기초회화 <span class="cnt" id="cnt-basic">0</span></button>
+        <button class="chip" onclick="goTabFilter('safety')">🦺 안전수칙 <span class="cnt" id="cnt-safety">0</span></button>
+        <button class="chip" onclick="goTabFilter('daily')">🌴 일상생활 <span class="cnt" id="cnt-daily">0</span></button>
+        <button class="chip" onclick="goTabFilter('supplement')">📖 보충자료 <span class="cnt" id="cnt-supplement">0</span></button>
+        <button class="chip" onclick="goTabFilter('ebs')">📺 EBS교재 <span class="cnt" id="cnt-ebs">0</span></button>
+        <button class="chip" onclick="goTabFilter('vocab')">📝 단어집 <span class="cnt" id="cnt-vocab">0</span></button>
+        <button class="chip" onclick="goTabFilter('custom')">✏️ 내가 추가 <span class="cnt" id="cnt-custom">0</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN: TODAY ══════════ -->
+  <div class="screen" id="sc-today">
+    <div class="today-hdr">
+      <div class="today-title">📅 오늘의 <em>10문장</em></div>
+      <div class="today-sub" id="today-date"></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="done-banner" id="done-banner">
+      <div class="db-ico">🎉</div>
+      <div class="db-title">오늘 학습 완료!</div>
+      <div class="db-sub">대단해요, Luar biasa! 🌴<br>내일도 10문장이 기다려요.</div>
+      <button class="db-btn" onclick="goTab('lesson')">📚 전체 학습 이어하기</button>
+    </div>
+    <div class="tl-list" id="tl-list"></div>
+  </div>
+
+  <!-- ══════════ SCREEN: LESSON ══════════ -->
+  <div class="screen" id="sc-lesson">
+    <div class="filter-row" id="filter-row">
+      <button class="fpill on" data-f="all"    onclick="setFilter('all',this)">전체</button>
+      <button class="fpill"    data-f="basic"  onclick="setFilter('basic',this)">📗 기초회화</button>
+      <button class="fpill"    data-f="safety" onclick="setFilter('safety',this)">🦺 안전수칙</button>
+      <button class="fpill"    data-f="daily"  onclick="setFilter('daily',this)">🌴 일상생활</button>
+      <button class="fpill"    data-f="supplement" onclick="setFilter('supplement',this)">📖 보충자료</button>
+      <button class="fpill"    data-f="ebs"        onclick="setFilter('ebs',this)">📺 EBS교재</button>
+      <button class="fpill"    data-f="vocab"      onclick="setFilter('vocab',this)">📝 단어집</button>
+      <button class="fpill"    data-f="custom"     onclick="setFilter('custom',this)">✏️ 내가 추가</button>
+      <button class="fpill"    data-f="bm"     onclick="setFilter('bm',this)">⭐ 즐겨찾기</button>
+    </div>
+    <div class="llist" id="llist"></div>
+  </div>
+
+  <!-- ══════════ SCREEN: ADD ══════════ -->
+  <div class="screen" id="sc-add">
+    <div class="add-wrap">
+      <div class="add-title">✏️ 단어·문장 추가</div>
+      <div class="add-sub">직접 단어나 표현을 추가하고 오늘의 학습에 포함시켜요</div>
+
+      <div class="fg">
+        <label class="flabel">인도네시아어 <span class="req">*</span></label>
+        <input class="finput" id="ai" placeholder="예: Selamat pagi" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label class="flabel">발음 (읽기)</label>
+        <input class="finput" id="ar" placeholder="예: 슬라맛 빠기" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label class="flabel">한국어 뜻 <span class="req">*</span></label>
+        <input class="finput" id="ak" placeholder="예: 좋은 아침입니다" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label class="flabel">상황</label>
+        <input class="finput" id="as" placeholder="예: 출근 시 동료에게" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label class="flabel">예문 (인도네시아어)</label>
+        <textarea class="ftextarea" id="aei" placeholder="예: Selamat pagi, Pak Andi!"></textarea>
+      </div>
+      <div class="fg">
+        <label class="flabel">예문 (한국어)</label>
+        <textarea class="ftextarea" id="aek" placeholder="예: 안디 씨, 좋은 아침이에요!"></textarea>
+      </div>
+      <div class="fg">
+        <label class="flabel">메모</label>
+        <input class="finput" id="am" placeholder="예: 공식적 자리에서 사용" autocomplete="off">
+        <div class="fhint">💡 기억하고 싶은 팁이나 주의사항을 적어두세요</div>
+      </div>
+      <button class="add-btn" onclick="doAdd()">+ 추가하기</button>
+    </div>
+
+    <div class="mw-hdr">
+      <div class="mw-hdr-title">내가 추가한 단어</div>
+      <div class="mw-hdr-cnt" id="mw-cnt">0개</div>
+    </div>
+    <div id="mw-list"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nb-home"   onclick="goTab('home')">  <span class="ico">🏠</span>홈</button>
+    <button class="nav-btn"        id="nb-today"  onclick="goTab('today')"> <span class="ico">📅</span>오늘학습</button>
+    <button class="nav-btn"        id="nb-lesson" onclick="goTab('lesson')"><span class="ico">📚</span>전체</button>
+    <button class="nav-btn"        id="nb-add"    onclick="goTab('add')">   <span class="ico">✏️</span>추가</button>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="onOverlayClick(event)">
+  <div class="sheet" id="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-body" style="position:relative">
+      <button class="sh-bookmark" id="sh-bm-btn" onclick="toggleBM()">☆</button>
+      <div class="sh-cat" id="sh-cat"></div>
+      <div class="sh-speak-row">
+        <div class="sh-indo" id="sh-indo"></div>
+        <button class="speak-btn" id="sh-speak-main" onclick="speakText('',true)">🔊 듣기</button>
+      </div>
+      <div class="sh-read" id="sh-read"></div>
+      <div class="sh-kr"   id="sh-kr"></div>
+      <div class="sh-div"></div>
+      <div class="sh-sec">📖 상황별 예문</div>
+      <div id="sh-sits"></div>
+      <div id="sh-memo-wrap" style="display:none">
+        <div class="sh-div"></div>
+        <div class="sh-sec">📝 메모</div>
+        <div id="sh-memo" style="font-size:13px;color:var(--txt2);padding:6px 0"></div>
+      </div>
+      <div class="tts-control" id="tts-control">
+        <label>🐢 속도</label>
+        <input type="range" class="tts-speed" id="tts-speed" min="0.5" max="1.5" step="0.1" value="0.9" oninput="updateSpeed(this.value)">
+        <span class="tts-speed-val" id="tts-speed-val">0.9x</span>
+      </div>
+      <button class="sh-done-btn" id="sh-done-btn" onclick="markDoneFromModal()">✅ 학습 완료 체크</button>
+      <button class="sh-close" onclick="closeOverlay()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div>
+    <div class="ib-title">📱 홈 화면에 앱으로 설치하기</div>
+    <div class="ib-sub">오프라인에서도 학습 가능 · 앱처럼 바로 실행</div>
+  </div>
+  <div class="ib-btns">
+    <button class="ib-install" id="ib-install-btn">설치하기</button>
+    <button class="ib-dismiss" onclick="dismissInstall()">나중에</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   WORD DATABASE — 3개 교재 통합
+══════════════════════════════════════════════════ */
+const BUILT = [
+  // ── 기초회화 ──────────────────────────────────
+  {id:'b01',cat:'basic',indo:'Selamat pagi',read:'슬라맛 빠기',kr:'좋은 아침입니다',memo:'오전 10시까지 사용',
+   sits:[{tag:'출근 인사',indo:'Selamat pagi, Pak Budi!',read:'슬라맛 빠기, 빡 부디!',kr:'좋은 아침이에요, 부디 씨!'},
+         {tag:'상사에게',indo:'Selamat pagi, Bapak. Apa kabar?',read:'슬라맛 빠기, 바빡. 아빠 까바르?',kr:'좋은 아침입니다. 어떠세요?'}]},
+  {id:'b02',cat:'basic',indo:'Apa kabar?',read:'아빠 까바르?',kr:'잘 지내세요?',memo:'대답: Kabar baik = 잘 지냅니다',
+   sits:[{tag:'동료에게',indo:'Halo! Apa kabar hari ini?',read:'할로! 아빠 까바르 하리 이니?',kr:'안녕! 오늘 어떠세요?'},
+         {tag:'오랜만에',indo:'Wah, lama tidak bertemu! Apa kabar?',read:'와, 라마 띠닥 브르뜨무! 아빠 까바르?',kr:'오랜만이에요! 잘 지냈어요?'}]},
+  {id:'b03',cat:'basic',indo:'Terima kasih banyak',read:'뜨리마 까시 바냑',kr:'정말 감사합니다',memo:'Makasih(마까시) = 캐주얼',
+   sits:[{tag:'도움 받은 후',indo:'Terima kasih banyak atas bantuannya.',read:'뜨리마 까시 바냑 아따스 반뚜안냐.',kr:'도와주셔서 정말 감사합니다.'},
+         {tag:'대답',indo:'Sama-sama! Tidak masalah.',read:'사마사마! 띠닥 마살라.',kr:'천만에요! 괜찮아요.'}]},
+  {id:'b04',cat:'basic',indo:'Maaf, bisa ulangi pelan-pelan?',read:'마압, 비사 울랑이 쁠란쁠란?',kr:'죄송해요, 천천히 다시 말씀해 주시겠어요?',memo:'pelan-pelan = 천천히',
+   sits:[{tag:'업무 중',indo:'Saya belum mengerti. Maaf, bisa ulangi?',read:'사야 블룸 믕으르띠. 마압, 비사 울랑이?',kr:'아직 이해가 안 돼요. 다시 말씀해 주실래요?'},
+         {tag:'전화 통화',indo:'Maaf, suaranya kurang jelas. Bisa bicara lebih pelan?',read:'마압, 수아라냐 꾸랑 즐라스. 비사 비짜라 르비 쁠란?',kr:'죄송해요, 소리가 잘 안 들려요. 좀 더 천천히 말씀해 주실 수 있어요?'}]},
+  {id:'b05',cat:'basic',indo:'Perkenalkan, saya dari Korea',read:'뻐르끄날깐, 사야 다리 꼬레아',kr:'소개합니다, 저는 한국에서 왔어요',memo:'Senang bertemu = 만나서 반갑습니다',
+   sits:[{tag:'첫 출근',indo:'Perkenalkan, nama saya Haksub, dari Korea. Safety Officer.',read:'뻐르끄날깐, 나마 사야 학섭, 다리 꼬레아. 세이프티 오피서.',kr:'소개합니다, 저는 한국에서 온 학섭입니다. 안전관리자예요.'},
+         {tag:'이웃에게',indo:'Halo! Saya baru pindah ke sini. Saya orang Korea.',read:'할로! 사야 바루 삔다 끄 시니. 사야 오랑 꼬레아.',kr:'안녕하세요! 저 여기 막 이사왔어요. 한국 사람이에요.'}]},
+  {id:'b06',cat:'basic',indo:'Tolong bantu saya',read:'똘롱 반뚜 사야',kr:'저 좀 도와주세요',memo:'tolong = 부탁합니다 (핵심 단어)',
+   sits:[{tag:'길 잃었을 때',indo:'Permisi, tolong bantu saya. Saya tersesat.',read:'쁘르미시, 똘롱 반뚜 사야. 사야 뜨르세삿.',kr:'실례합니다, 도와주세요. 길을 잃었어요.'},
+         {tag:'업무 요청',indo:'Bisakah kamu bantu saya dengan laporan ini?',read:'비사까 까무 반뚜 사야 등안 라뽀란 이니?',kr:'이 보고서 좀 도와줄 수 있어요?'}]},
+  {id:'b07',cat:'basic',indo:'Ada masalah apa?',read:'아다 마살라 아빠?',kr:'무슨 문제가 있어요?',memo:'masalah = 문제 / solusi = 해결책',
+   sits:[{tag:'점검 후',indo:'Ada masalah dengan mesin ini. Perlu diperbaiki.',read:'아다 마살라 등안 메신 이니. 뻐를루 디빠르바이끼.',kr:'이 기계에 문제가 있어요. 수리가 필요해요.'},
+         {tag:'업무 확인',indo:'Tidak ada masalah. Semua berjalan lancar.',read:'띠닥 아다 마살라. 스무아 브르잘란 란짜르.',kr:'문제없어요. 모든 게 순조롭게 진행 중이에요.'}]},
+  {id:'b08',cat:'basic',indo:'Laporan sudah selesai',read:'라뽀란 수다 슬레사이',kr:'보고서 완성됐습니다',memo:'sudah=이미 / belum=아직 안',
+   sits:[{tag:'상사 보고',indo:'Pak, laporan inspeksi sudah selesai. Ini filenya.',read:'빡, 라뽀란 인스뻭시 수다 슬레사이. 이니 필레냐.',kr:'부장님, 점검 보고서 완성됐습니다. 파일이에요.'},
+         {tag:'미완료',indo:'Belum selesai. Butuh satu jam lagi.',read:'블룸 슬레사이. 부뚜 사뚜 잠 라기.',kr:'아직 안 됐어요. 한 시간 더 필요해요.'}]},
+  {id:'b09',cat:'basic',indo:'Rapat mulai jam berapa?',read:'라빳 물라이 잠 브라빠?',kr:'회의는 몇 시에 시작해요?',memo:'jam berapa = 몇 시',
+   sits:[{tag:'동료 확인',indo:'Rapat hari ini jam berapa? Di ruang mana?',read:'라빳 하리 이니 잠 브라빠? 디 루앙 마나?',kr:'오늘 회의 몇 시예요? 어느 방이에요?'},
+         {tag:'일정 변경',indo:'Rapat besok dipindah ke jam 3 sore.',read:'라빳 베속 디삔다 끄 잠 3 소레.',kr:'내일 회의는 오후 3시로 바뀌었어요.'}]},
+  {id:'b10',cat:'basic',indo:'Sampai jumpa besok!',read:'삼빠이 점빠 베속!',kr:'내일 봐요!',memo:'sampai = ~까지 / jumpa = 만나다',
+   sits:[{tag:'퇴근 인사',indo:'Sudah jam 5. Sampai jumpa besok, semuanya!',read:'수다 잠 5. 삼빠이 점빠 베속, 스무아냐!',kr:'벌써 5시네요. 내일 봐요, 모두!'},
+         {tag:'주말 전',indo:'Selamat menikmati akhir pekan! Sampai jumpa Senin.',read:'슬라맛 므니크마띠 아키르 뻬깐! 삼빠이 점빠 스닌.',kr:'즐거운 주말 보내세요! 월요일에 봐요.'}]},
+
+  // ── 안전수칙 ──────────────────────────────────
+  {id:'s01',cat:'safety',indo:'Wajib pakai APD lengkap!',read:'와집 빠까이 APD 릉깝!',kr:'APD 완전 착용 의무!',memo:'APD = Alat Pelindung Diri (개인보호장구)',
+   sits:[{tag:'구역 진입 전',indo:'Sebelum masuk area ini, wajib pakai APD lengkap!',read:'스블룸 마숙 아레아 이니, 와집 빠까이 APD 릉깝!',kr:'이 구역 진입 전, APD 완전 착용 의무!'},
+         {tag:'작업자 지적',indo:'Pak! Helm dan kacamatanya mana? Wajib dipakai!',read:'빡! 헬름 단 까짜마따냐 마나? 와집 디빠까이!',kr:'저기요! 헬멧이랑 보안경은요? 반드시 착용해야 해요!'}]},
+  {id:'s02',cat:'safety',indo:'Bahaya! Jangan lewat sini!',read:'바하야! 장안 르왓 시니!',kr:'위험! 여기 지나가지 마세요!',memo:'bahaya = 위험 (가장 중요한 단어!)',
+   sits:[{tag:'긴급 차단',indo:'Bahaya! Ada kebocoran gas! Jangan masuk!',read:'바하야! 아다 끄보꼬란 가스! 장안 마숙!',kr:'위험! 가스 누출이 있어요! 들어가지 마세요!'},
+         {tag:'경고판',indo:'Hati-hati! Area berbahaya. Dilarang masuk tanpa APD.',read:'하띠하띠! 아레아 브르바하야. 딜라랑 마숙 딴빠 APD.',kr:'조심해요! 위험 구역. APD 없이 출입 금지.'}]},
+  {id:'s03',cat:'safety',indo:'Lakukan JSA sebelum mulai kerja',read:'라꾸깐 JSA 스블룸 물라이 끄르자',kr:'작업 전 JSA를 실시하세요',memo:'JSA = Job Safety Analysis (작업안전분석)',
+   sits:[{tag:'작업 시작 전',indo:'Semua tim kumpul dulu. Kita lakukan JSA bersama.',read:'스무아 띰 꿈뿔 둘루. 끼따 라꾸깐 JSA 브르사마.',kr:'팀 모두 모여요. 같이 JSA 합시다.'},
+         {tag:'결과 기록',indo:'Hasil JSA wajib didokumentasikan dan ditandatangani.',read:'하실 JSA 와집 디도꾸멘따시깐 단 디딴다딴가니.',kr:'JSA 결과는 반드시 문서화하고 서명해야 합니다.'}]},
+  {id:'s04',cat:'safety',indo:'Izin kerja sudah ditandatangani?',read:'이진 끄르자 수다 디딴다딴가니?',kr:'작업허가서에 서명됐나요?',memo:'tanpa izin = 허가 없이 / sah = 유효한',
+   sits:[{tag:'작업 전 확인',indo:'Sebelum mulai, izin kerjanya sudah ada?',read:'스블룸 물라이, 이진 끄르자냐 수다 아다?',kr:'시작하기 전에, 작업허가서 있어요?'},
+         {tag:'허가 독촉',indo:'Tanpa izin kerja yang sah, dilarang bekerja!',read:'딴빠 이진 끄르자 양 사, 딜라랑 브끄르자!',kr:'유효한 작업허가서 없이 작업하면 안 됩니다!'}]},
+  {id:'s05',cat:'safety',indo:'Segera laporkan kecelakaan!',read:'스그라 라뽀르깐 끄쩰라까안!',kr:'사고를 즉시 보고하세요!',memo:'segera = 즉시 / kecelakaan = 사고',
+   sits:[{tag:'사고 발생',indo:'Ada kecelakaan! Segera hubungi tim P3K dan atasan!',read:'아다 끄쩰라까안! 스그라 후붕이 띰 P3K 단 아따산!',kr:'사고 발생! 즉시 응급팀과 상사에게 연락하세요!'},
+         {tag:'경미한 사고',indo:'Meskipun kecil, semua insiden harus dilaporkan segera.',read:'므스끼뿐 끄찔, 스무아 인시든 하루스 딜라뽀르깐 스그라.',kr:'작더라도 모든 인시던트는 즉시 보고해야 합니다.'}]},
+  {id:'s06',cat:'safety',indo:'Laksanakan prosedur LOTO',read:'락사나깐 프로세두르 LOTO',kr:'LOTO 절차를 이행하세요',memo:'LOTO = Lockout/Tagout (에너지 차단 잠금)',
+   sits:[{tag:'설비 수리 전',indo:'Sebelum servis, laksanakan LOTO. Kunci semua energi!',read:'스블룸 세르비스, 락사나깐 LOTO. 꾼찌 스무아 에네르기!',kr:'수리 전, LOTO를 실시하세요. 모든 에너지를 잠그세요!'},
+         {tag:'확인 점검',indo:'Semua sumber energi sudah diisolasi dan dikunci?',read:'스무아 숨베르 에네르기 수다 디이솔라시 단 디꾼찌?',kr:'모든 에너지원이 차단되고 잠겼나요?'}]},
+  {id:'s07',cat:'safety',indo:'Pakai full body harness!',read:'빠까이 풀 보디 하르네스!',kr:'전신 안전벨트를 착용하세요!',memo:'ketinggian 1.8m 이상 = 반드시 착용',
+   sits:[{tag:'고소 작업 전',indo:'Kerja di ketinggian? Wajib pakai full body harness!',read:'끄르자 디 끄띵기안? 와집 빠까이 풀 보디 하르네스!',kr:'고소 작업이요? 전신 안전벨트 반드시 착용!'},
+         {tag:'점검',indo:'Harness sudah terpasang dengan benar dan dikunci?',read:'하르네스 수다 뜨르빠상 등안 베나르 단 디꾼찌?',kr:'안전벨트 올바르게 착용되고 잠겼나요?'}]},
+  {id:'s08',cat:'safety',indo:'Kebakaran! Evakuasi segera!',read:'끄바까란! 에바꾸아시 스그라!',kr:'화재! 즉시 대피하세요!',memo:'titik kumpul = 집결지',
+   sits:[{tag:'비상 상황',indo:'Kebakaran! Semua orang evakuasi sekarang! Jangan panik!',read:'끄바까란! 스무아 오랑 에바꾸아시 스까랑! 장안 빠닉!',kr:'화재! 모두 지금 즉시 대피! 당황하지 마세요!'},
+         {tag:'대피 유도',indo:'Ikuti jalur evakuasi. Berkumpul di titik kumpul!',read:'이꿋이 잘루르 에바꾸아시. 브르꿈뿔 디 띠띡 꿈뿔!',kr:'대피로를 따라 이동. 집결지에 모이세요!'}]},
+  {id:'s09',cat:'safety',indo:'Dilarang masuk tanpa izin!',read:'딜라랑 마숙 딴빠 이진!',kr:'허가 없이 출입 금지!',memo:'dilarang = 금지됩니다',
+   sits:[{tag:'제한 구역',indo:'Area terbatas. Dilarang masuk tanpa izin!',read:'아레아 뜨르바따스. 딜라랑 마숙 딴빠 이진!',kr:'제한 구역. 허가 없이 출입 금지!'},
+         {tag:'방문자에게',indo:'Maaf, Anda tidak bisa masuk tanpa surat izin.',read:'마압, 안다 띠닥 비사 마숙 딴빠 수랏 이진.',kr:'죄송합니다, 허가증 없이는 들어오실 수 없어요.'}]},
+  {id:'s10',cat:'safety',indo:'Patuhi SOP yang berlaku!',read:'빠뚜히 에스오삐 양 브를라꾸!',kr:'적용 SOP를 준수하세요!',memo:'SOP = Standard Operating Procedure',
+   sits:[{tag:'신입 교육',indo:'Semua karyawan wajib mengikuti pelatihan SOP.',read:'스무아 까리아완 와집 믕이꿋이 쁠라띠한 에스오삐.',kr:'모든 직원은 SOP 교육에 반드시 참가해야 합니다.'},
+         {tag:'작업 전',indo:'Sebelum bekerja, pastikan kamu memahami SOPnya.',read:'스블룸 브끄르자, 빠스띠깐 까무 믕아하미 에스오삐냐.',kr:'작업 전, SOP를 이해하고 있는지 확인하세요.'}]},
+
+  // ── 일상생활 ──────────────────────────────────
+  {id:'d01',cat:'daily',indo:'Berapa harganya?',read:'브라빠 하르가냐?',kr:'얼마예요?',memo:'berapa = 얼마 / murah = 싸다 / mahal = 비싸다',
+   sits:[{tag:'시장',indo:'Permisi, ini berapa harganya?',read:'쁘르미시, 이니 브라빠 하르가냐?',kr:'실례합니다, 이거 얼마예요?'},
+         {tag:'흥정',indo:'Mahal sekali! Bisa lebih murah? Saya beli dua.',read:'마할 스까리! 비사 르비 무라? 사야 블리 두아.',kr:'너무 비싸요! 더 싸게 해줄 수 있어요? 두 개 살게요.'}]},
+  {id:'d02',cat:'daily',indo:'Nasi goreng satu, tidak pedas',read:'나시 고렝 사뚜, 띠닥 뻬다스',kr:'나시고렝 하나, 맵지 않게',memo:'bungkus = 포장해 주세요',
+   sits:[{tag:'식당 주문',indo:'Mau pesan nasi goreng satu. Tidak pedas ya, Pak!',read:'마우 뻬산 나시 고렝 사뚜. 띠닥 뻬다스 야, 빡!',kr:'나시고렝 하나 주문할게요. 맵지 않게요!'},
+         {tag:'배달·포장',indo:'Nasi goreng dua, bungkus. Tidak pedas semua.',read:'나시 고렝 두아, 붕꾸스. 띠닥 뻬다스 스무아.',kr:'나시고렝 두 개, 포장이요. 다 맵지 않게요.'}]},
+  {id:'d03',cat:'daily',indo:'Antar saya ke kantor, ya',read:'안따르 사야 끄 깐또르, 야',kr:'사무실까지 데려다주세요',memo:'antar = 데려다주다 / macet = 교통체증',
+   sits:[{tag:'Grab/택시',indo:'Pak, tolong antar saya ke PT. Krakatau POSCO.',read:'빡, 똘롱 안따르 사야 끄 PT. 끄라까따우 POSCO.',kr:'기사님, 크라카타우 포스코까지 데려다주세요.'},
+         {tag:'체증 중',indo:'Macet banget. Kira-kira berapa lama lagi?',read:'마쩻 방엣. 끼라끼라 브라빠 라마 라기?',kr:'너무 막히네요. 얼마나 더 걸릴까요?'}]},
+  {id:'d04',cat:'daily',indo:'Ada kamar kosong per bulan?',read:'아다 까마르 꼬송 뻐르 불란?',kr:'한 달에 빈 방 있어요?',memo:'kosong=비어있다 / termasuk=포함',
+   sits:[{tag:'숙소 문의',indo:'Permisi, ada kamar kosong? Untuk satu orang.',read:'쁘르미시, 아다 까마르 꼬송? 운뚝 사뚜 오랑.',kr:'실례합니다, 빈 방 있어요? 1인용이요.'},
+         {tag:'가격 협상',indo:'Berapa per bulan? AC dan WiFi termasuk?',read:'브라빠 뻐르 불란? 아쎄 단 와이파이 뜨르마숙?',kr:'한 달 얼마예요? 에어컨이랑 와이파이 포함인가요?'}]},
+  {id:'d05',cat:'daily',indo:'Saya sakit, mau ke dokter',read:'사야 사낏, 마우 끄 독떠르',kr:'저 아파서 의사에게 가려고요',memo:'kepala=머리 / perut=배 / demam=열',
+   sits:[{tag:'동료에게',indo:'Maaf, saya sakit kepala dan demam. Izin ke klinik.',read:'마압, 사야 사낏 끄빨라 단 드맘. 이진 끄 클리닉.',kr:'죄송해요, 두통이 있고 열이 나요. 의원에 가도 될까요?'},
+         {tag:'의사에게',indo:'Dokter, saya sakit perut sejak kemarin malam.',read:'독떠르, 사야 사낏 쁘룻 스작 끄마린 말람.',kr:'의사 선생님, 어젯밤부터 복통이 있어요.'}]},
+  {id:'d06',cat:'daily',indo:'Di mana toilet terdekat?',read:'디 마나 또일렛 뜨르드깟?',kr:'가장 가까운 화장실이 어디예요?',memo:'terdekat = 가장 가까운',
+   sits:[{tag:'건물 안',indo:'Permisi, di mana toilet di lantai ini?',read:'쁘르미시, 디 마나 또일렛 디 란따이 이니?',kr:'실례합니다, 이 층 화장실이 어디예요?'},
+         {tag:'식당',indo:'Mau ke toilet sebentar. Di mana ya?',read:'마우 끄 또일렛 스번따르. 디 마나 야?',kr:'잠깐 화장실 다녀올게요. 어디 있어요?'}]},
+  {id:'d07',cat:'daily',indo:'Tolong! Dompet saya hilang!',read:'똘롱! 돔뻿 사야 힐랑!',kr:'도와주세요! 지갑 잃어버렸어요!',memo:'hilang=잃어버리다 / lapor=신고하다',
+   sits:[{tag:'긴급',indo:'Tolong! Dompet dan HP saya hilang di pasar!',read:'똘롱! 돔뻿 단 하뻬 사야 힐랑 디 빠사르!',kr:'도와주세요! 시장에서 지갑이랑 핸드폰 잃어버렸어요!'},
+         {tag:'경찰서',indo:'Saya mau lapor kehilangan dompet. Di mana polisi?',read:'사야 마우 라뽀르 끄힐랑안 돔뻿. 디 마나 뽈리시?',kr:'지갑 분실 신고하려고요. 경찰서가 어디예요?'}]},
+  {id:'d08',cat:'daily',indo:'Panas sekali hari ini!',read:'빠나스 스까리 하리 이니!',kr:'오늘 정말 덥네요!',memo:'musim hujan=우기(10~3월) / kemarau=건기',
+   sits:[{tag:'동료와',indo:'Panas banget ya! Sudah 35 derajat nih.',read:'빠나스 방엣 야! 수다 35 드라잣 니.',kr:'엄청 덥죠! 벌써 35도예요.'},
+         {tag:'주의',indo:'Cuaca sangat panas. Jangan lupa minum air banyak!',read:'쭈아짜 상앗 빠나스. 장안 루빠 미눔 아이르 바냑!',kr:'날씨가 엄청 더워요. 물 많이 마시는 거 잊지 마세요!'}]},
+  {id:'d09',cat:'daily',indo:'Sudah makan siang? Makan bareng yuk!',read:'수다 마깐 시앙? 마깐 바렝 육!',kr:'점심 먹었어요? 같이 먹어요!',memo:'bareng = 같이 (캐주얼) / kantin = 구내식당',
+   sits:[{tag:'동료에게',indo:'Hei, sudah makan? Mau ke kantin bareng?',read:'헤이, 수다 마깐? 마우 끄 깐띤 바렝?',kr:'야, 밥 먹었어요? 구내식당 같이 갈래요?'},
+         {tag:'식당',indo:'Belum makan. Mau cari makan di luar. Ikut nggak?',read:'블룸 마깐. 마우 짜리 마깐 디 루아르. 이꿋 낙?',kr:'아직이요. 밖에 밥 먹으러 가려고요. 같이 갈래요?'}]},
+  {id:'d10',cat:'daily',indo:'Saya baru di sini, mohon bantuannya',read:'사야 바루 디 시니, 모혼 반뚜안냐',kr:'저 여기 처음이에요, 잘 부탁드려요',memo:'mohon bantuannya = 잘 부탁드립니다 (공손)',
+   sits:[{tag:'이웃 인사',indo:'Halo! Saya baru pindah. Mohon bantuannya, Pak.',read:'할로! 사야 바루 삔다. 모혼 반뚜안냐, 빡.',kr:'안녕하세요! 저 막 이사왔어요. 잘 부탁드려요.'},
+         {tag:'직장 첫날',indo:'Saya masih baru. Banyak yang belum tahu. Tolong ajari ya!',read:'사야 마시 바루. 바냑 양 블룸 따우. 똘롱 아자리 야!',kr:'아직 신입이에요. 모르는 게 많아요. 잘 가르쳐 주세요!'}]},
+];
+
+// ══════════════════════════════════════════════════════
+// 보충자료 1~12강 추출 어휘 (PDF 분석 결과)
+// 카테고리: 'supplement' (보충자료)
+// ══════════════════════════════════════════════════════
+const SUPPLEMENT = [
+
+  // ── 1강: 인칭대명사 · 호칭 ──────────────────────────
+  {id:'p101',cat:'supplement',sub:'인칭·호칭',
+   indo:'Saya orang Korea, bekerja di POSCO',read:'사야 오랑 꼬레아, 브끄르자 디 포스꼬',kr:'저는 한국 사람이고, 포스코에서 일합니다',memo:'Saya=저(공식) / Aku=나(캐주얼)',
+   sits:[{tag:'첫 소개',indo:'Perkenalkan, saya orang Korea. Bekerja sebagai safety officer.',read:'뻐르끄날깐, 사야 오랑 꼬레아. 브끄르자 스바가이 세이프티 오피서.',kr:'소개합니다, 저는 한국 사람이에요. 안전관리자로 일합니다.'},
+         {tag:'동료에게',indo:'Kami semua karyawan baru di sini.',read:'까미 스무아 까리아완 바루 디 시니.',kr:'저희는 모두 여기 신입 직원들이에요.'}]},
+
+  {id:'p102',cat:'supplement',sub:'인칭·호칭',
+   indo:'Bapak, ada yang bisa saya bantu?',read:'바빡, 아다 양 비사 사야 반뚜?',kr:'선생님, 도와드릴 것이 있나요?',memo:'Bapak(Pak)=남성 어른/상사 호칭',
+   sits:[{tag:'상사에게',indo:'Pak, ada yang bisa saya bantu hari ini?',read:'빡, 아다 양 비사 사야 반뚜 하리 이니?',kr:'부장님, 오늘 제가 도와드릴 것이 있나요?'},
+         {tag:'고객에게',indo:'Ibu, silakan duduk. Ada yang bisa kami bantu?',read:'이부, 실라깐 두둑. 아다 양 비사 까미 반뚜?',kr:'선생님, 앉으세요. 도와드릴 것이 있나요?'}]},
+
+  {id:'p103',cat:'supplement',sub:'인칭·호칭',
+   indo:'Kita mulai rapat sekarang',read:'끼따 물라이 라빳 스까랑',kr:'우리 지금 회의를 시작합시다',memo:'kita=우리(듣는 사람 포함) / kami=우리(상대방 제외)',
+   sits:[{tag:'회의 시작',indo:'Kita mulai rapat sekarang. Semua sudah siap?',read:'끼따 물라이 라빳 스까랑. 스무아 수다 시압?',kr:'지금 회의 시작합시다. 모두 준비됐나요?'},
+         {tag:'팀 미팅',indo:'Kami sudah menyelesaikan pekerjaan itu.',read:'까미 수다 므늘레사이깐 쁘끄르자안 이뚜.',kr:'저희는 그 작업을 완료했습니다.'}]},
+
+  // ── 2강: ada / adalah ───────────────────────────────
+  {id:'p201',cat:'supplement',sub:'ada·adalah',
+   indo:'Di sini ada bahaya, hati-hati!',read:'디 시니 아다 바하야, 하띠하띠!',kr:'여기에 위험이 있으니 조심하세요!',memo:'ada=있다 / tidak ada=없다',
+   sits:[{tag:'현장 경고',indo:'Di area ini ada bahaya listrik. Tolong hati-hati!',read:'디 아레아 이니 아다 바하야 리스뜨릭. 똘롱 하띠하띠!',kr:'이 구역에 전기 위험이 있어요. 조심해 주세요!'},
+         {tag:'점검 후',indo:'Tidak ada masalah di mesin ini. Aman.',read:'띠닥 아다 마살라 디 메신 이니. 아만.',kr:'이 기계에 문제없습니다. 안전합니다.'}]},
+
+  {id:'p202',cat:'supplement',sub:'ada·adalah',
+   indo:'Barangnya masih ada?',read:'바랑냐 마시 아다?',kr:'물건이 아직 있나요?',memo:'masih ada=아직 있다 / sudah tidak ada=이미 없다',
+   sits:[{tag:'재고 확인',indo:'APD-nya masih ada? Butuh 5 helm lagi.',read:'APD냐 마시 아다? 부뚜 5 헬름 라기.',kr:'APD 아직 있나요? 헬멧 5개 더 필요해요.'},
+         {tag:'창고 점검',indo:'Stoknya sudah tidak ada. Perlu pesan lagi.',read:'스똑냐 수다 띠닥 아다. 쁘를루 뻬산 라기.',kr:'재고가 없습니다. 다시 주문해야 해요.'}]},
+
+  {id:'p203',cat:'supplement',sub:'ada·adalah',
+   indo:'Saya adalah safety officer di sini',read:'사야 아달라 세이프티 오피서 디 시니',kr:'저는 여기 안전관리자입니다',memo:'adalah=이다 (격식체, 구어에서는 생략)',
+   sits:[{tag:'공식 소개',indo:'Saya adalah safety officer yang bertugas di area produksi.',read:'사야 아달라 세이프티 오피서 양 브르뚜가스 디 아레아 프로둑시.',kr:'저는 생산 구역 담당 안전관리자입니다.'},
+         {tag:'업무 확인',indo:'Ini bukan tanggung jawab saya. Itu tanggung jawab tim lain.',read:'이니 부깐 땅궁 자왑 사야. 이뚜 땅궁 자왑 띰 라인.',kr:'이것은 제 책임이 아닙니다. 그것은 다른 팀 책임이에요.'}]},
+
+  // ── 3강: 지시어 ─────────────────────────────────────
+  {id:'p301',cat:'supplement',sub:'지시어',
+   indo:'Ini jalur evakuasi. Ikuti dari sini!',read:'이니 잘루르 에바꾸아시. 이꿋이 다리 시니!',kr:'이것이 대피로입니다. 여기서부터 따라가세요!',memo:'ini=이것/여기 가까운 것',
+   sits:[{tag:'비상 대피',indo:'Ini jalur evakuasi. Semua ikuti dari sini!',read:'이니 잘루르 에바꾸아시. 스무아 이꿋이 다리 시니!',kr:'이것이 대피로입니다. 모두 여기서부터 따라가세요!'},
+         {tag:'장비 설명',indo:'Ini alat pemadam kebakaran. Simpan di sini.',read:'이니 알랏 뻐마담 끄바까란. 심빤 디 시니.',kr:'이것이 소화기입니다. 여기에 보관하세요.'}]},
+
+  {id:'p302',cat:'supplement',sub:'지시어',
+   indo:'Itu area berbahaya, jangan ke sana',read:'이뚜 아레아 브르바하야, 장안 끄 사나',kr:'저것은 위험 구역이니 저리 가지 마세요',memo:'itu=저것/그것 / jangan=~하지 마세요',
+   sits:[{tag:'위험 구역',indo:'Itu area berbahaya. Dilarang masuk tanpa izin!',read:'이뚜 아레아 브르바하야. 딜라랑 마숙 딴빠 이진!',kr:'저것은 위험 구역입니다. 허가 없이 출입 금지!'},
+         {tag:'방향 안내',indo:'Atasan saya ada di situ. Di ruang rapat lantai 2.',read:'아따산 사야 아다 디 시뚜. 디 루앙 라빳 란따이 2.',kr:'제 상사가 거기에 있어요. 2층 회의실에요.'}]},
+
+  {id:'p303',cat:'supplement',sub:'지시어',
+   indo:'Di sini macet, cari jalan lain',read:'디 시니 마쩻, 짜리 잘란 라인',kr:'여기 막히니 다른 길을 찾아요',memo:'di sini=여기에 / di sana=저기에',
+   sits:[{tag:'교통 상황',indo:'Di sini macet sekali pagi ini. Lebih baik naik ojek.',read:'디 시니 마쩻 스까리 빠기 이니. 르비 바익 나익 오젝.',kr:'오늘 아침 여기 많이 막히네요. 오젝 타는 게 나을 것 같아요.'},
+         {tag:'길 안내',indo:'Kantor ada di sana, belok kanan dari sini.',read:'깐또르 아다 디 사나, 블록 까난 다리 시니.',kr:'사무실은 저기 있어요, 여기서 오른쪽으로 도세요.'}]},
+
+  // ── 4강: 부정문 ─────────────────────────────────────
+  {id:'p401',cat:'supplement',sub:'부정문',
+   indo:'Jangan merokok di area ini!',read:'장안 므로꼭 디 아레아 이니!',kr:'이 구역에서 담배 피우지 마세요!',memo:'jangan=~하지 마라 (금지 명령)',
+   sits:[{tag:'금연 구역',indo:'Jangan merokok di sini! Ini area produksi.',read:'장안 므로꼭 디 시니! 이니 아레아 프로둑시.',kr:'여기서 흡연 금지! 이곳은 생산 구역입니다.'},
+         {tag:'안전 지시',indo:'Jangan berdiri di bawah crane yang sedang bekerja!',read:'장안 브르디리 디 바와 크레인 양 스당 브끄르자!',kr:'작동 중인 크레인 아래에 서 있지 마세요!'}]},
+
+  {id:'p402',cat:'supplement',sub:'부정문',
+   indo:'Ini bukan cara yang benar',read:'이니 부깐 짜라 양 베나르',kr:'이것은 올바른 방법이 아닙니다',memo:'bukan=명사 부정 / tidak=동사·형용사 부정',
+   sits:[{tag:'작업 교정',indo:'Ini bukan cara yang benar. Ikuti SOP yang sudah ada.',read:'이니 부깐 짜라 양 베나르. 이꿋이 에스오삐 양 수다 아다.',kr:'이것은 올바른 방법이 아닙니다. 기존 SOP를 따르세요.'},
+         {tag:'규정 설명',indo:'Ini bukan pelanggaran kecil. Ini serius.',read:'이니 부깐 뻐랑가란 끄찔. 이니 세리우스.',kr:'이것은 작은 위반이 아닙니다. 심각합니다.'}]},
+
+  {id:'p403',cat:'supplement',sub:'부정문',
+   indo:'Saya belum siap, butuh waktu lagi',read:'사야 블룸 시압, 부뚜 왁뚜 라기',kr:'아직 준비가 안 됐어요, 시간이 더 필요합니다',memo:'belum=아직 ~않다 (미래 가능성 있음)',
+   sits:[{tag:'작업 준비',indo:'Alatnya belum siap. Mohon tunggu 10 menit.',read:'알라뜨냐 블룸 시압. 모혼 뚱구 10 므닛.',kr:'장비가 아직 준비가 안 됐어요. 10분만 기다려 주세요.'},
+         {tag:'보고서',indo:'Laporan belum selesai karena data masih kurang.',read:'라뽀란 블룸 슬레사이 까르나 다따 마시 꾸랑.',kr:'데이터가 아직 부족해서 보고서가 완성되지 않았어요.'}]},
+
+  {id:'p404',cat:'supplement',sub:'부정문',
+   indo:'Jalan ini tidak macet sekarang',read:'잘란 이니 띠닥 마쩻 스까랑',kr:'이 길은 지금 막히지 않습니다',memo:'tidak=동사·형용사 부정 (완전 부정)',
+   sits:[{tag:'출퇴근',indo:'Jalan tol tidak macet pagi ini. Bisa berangkat lebih cepat.',read:'잘란 똘 띠닥 마쩻 빠기 이니. 비사 브랑깟 르비 쩨빳.',kr:'오늘 아침 고속도로 안 막혀요. 더 일찍 출발할 수 있겠어요.'},
+         {tag:'작업 상태',indo:'Mesin ini tidak rusak. Hanya perlu dibersihkan.',read:'메신 이니 띠닥 루삭. 하냐 쁘를루 디베르시깐.',kr:'이 기계는 고장나지 않았어요. 청소만 하면 됩니다.'}]},
+
+  // ── 5강: 조동사 ─────────────────────────────────────
+  {id:'p501',cat:'supplement',sub:'조동사',
+   indo:'Bisa tolong jelaskan sekali lagi?',read:'비사 똘롱 즐라스깐 스까리 라기?',kr:'한 번 더 설명해 주실 수 있나요?',memo:'bisa=할 수 있다 (능력/가능)',
+   sits:[{tag:'업무 요청',indo:'Bisa tolong jelaskan cara pakai alat ini?',read:'비사 똘롱 즐라스깐 짜라 빠까이 알랏 이니?',kr:'이 장비 사용법을 설명해 주실 수 있나요?'},
+         {tag:'언어 소통',indo:'Bisa bicara lebih pelan? Saya masih belajar bahasa Indonesia.',read:'비사 비짜라 르비 쁠란? 사야 마시 블라자르 바하사 인도네시아.',kr:'더 천천히 말씀해 주실 수 있어요? 아직 인도네시아어 배우는 중이에요.'}]},
+
+  {id:'p502',cat:'supplement',sub:'조동사',
+   indo:'Harus pakai APD sebelum masuk',read:'하루스 빠까이 APD 스블룸 마숙',kr:'진입 전 APD를 착용해야 합니다',memo:'harus=반드시 ~해야 한다 (의무)',
+   sits:[{tag:'구역 진입',indo:'Harus pakai APD lengkap sebelum masuk area ini.',read:'하루스 빠까이 APD 릉깝 스블룸 마숙 아레아 이니.',kr:'이 구역 진입 전 APD를 완전히 착용해야 합니다.'},
+         {tag:'SOP 교육',indo:'Semua karyawan harus ikut pelatihan safety setiap bulan.',read:'스무아 까리아완 하루스 이꿋 쁠라띠한 세이프티 스띠압 불란.',kr:'모든 직원은 매월 안전 교육에 참가해야 합니다.'}]},
+
+  {id:'p503',cat:'supplement',sub:'조동사',
+   indo:'Boleh saya tanya sebentar?',read:'볼레 사야 따냐 스번따르?',kr:'잠깐 여쭤봐도 될까요?',memo:'boleh=~해도 된다 (허가)',
+   sits:[{tag:'정중한 질문',indo:'Permisi, boleh saya tanya sebentar?',read:'쁘르미시, 볼레 사야 따냐 스번따르?',kr:'실례합니다, 잠깐 여쭤봐도 될까요?'},
+         {tag:'출입 요청',indo:'Apakah saya boleh masuk ke area ini?',read:'아빠까 사야 볼레 마숙 끄 아레아 이니?',kr:'이 구역에 들어가도 될까요?'}]},
+
+  {id:'p504',cat:'supplement',sub:'조동사',
+   indo:'Saya ingin belajar bahasa Indonesia lebih baik',read:'사야 잉인 블라자르 바하사 인도네시아 르비 바익',kr:'인도네시아어를 더 잘 배우고 싶습니다',memo:'ingin=원하다, ~하고 싶다',
+   sits:[{tag:'학습 의지',indo:'Saya ingin bisa berbicara bahasa Indonesia dengan lancar.',read:'사야 잉인 비사 브르비짜라 바하사 인도네시아 등안 란짜르.',kr:'인도네시아어를 유창하게 말할 수 있으면 좋겠어요.'},
+         {tag:'업무 요청',indo:'Saya ingin meminta bantuan untuk mengisi formulir ini.',read:'사야 잉인 므민따 반뚜안 운뚝 믕이시 포르물리르 이니.',kr:'이 서류 작성하는 것을 도움받고 싶어요.'}]},
+
+  {id:'p505',cat:'supplement',sub:'조동사',
+   indo:'Anda perlu istirahat yang cukup',read:'안다 쁘를루 이스띠라핫 양 쭈꿉',kr:'충분한 휴식이 필요합니다',memo:'perlu=~할 필요가 있다',
+   sits:[{tag:'건강 조언',indo:'Anda terlihat lelah. Perlu istirahat yang cukup.',read:'안다 뜨를리핫 를라. 쁘를루 이스띠라핫 양 쭈꿉.',kr:'많이 피곤해 보이세요. 충분한 휴식이 필요합니다.'},
+         {tag:'작업 전',indo:'Sebelum kerja berat, perlu pemanasan dulu.',read:'스블룸 끄르자 브랏, 쁘를루 뻐마나산 둘루.',kr:'힘든 작업 전에 준비운동이 필요합니다.'}]},
+
+  // ── 6강: 시제 표현어 ─────────────────────────────────
+  {id:'p601',cat:'supplement',sub:'시제',
+   indo:'Inspeksi sudah selesai semua',read:'인스뻭시 수다 슬레사이 스무아',kr:'점검이 모두 완료됐습니다',memo:'sudah=이미 완료 (과거)',
+   sits:[{tag:'상사 보고',indo:'Pak, inspeksi harian sudah selesai semua.',read:'빡, 인스뻭시 하리안 수다 슬레사이 스무아.',kr:'부장님, 오늘 일일 점검이 모두 완료됐습니다.'},
+         {tag:'팀 확인',indo:'Semua APD sudah dicek dan dalam kondisi baik.',read:'스무아 APD 수다 디쩩 단 달람 꼰디시 바익.',kr:'모든 APD 점검 완료, 상태 양호합니다.'}]},
+
+  {id:'p602',cat:'supplement',sub:'시제',
+   indo:'Saya sedang membuat laporan sekarang',read:'사야 스당 믐부앗 라뽀란 스까랑',kr:'지금 보고서 작성 중입니다',memo:'sedang=~하는 중 (진행)',
+   sits:[{tag:'업무 중 전화',indo:'Maaf, saya sedang rapat sekarang. Bisa telepon nanti?',read:'마압, 사야 스당 라빳 스까랑. 비사 뗄레뽄 난띠?',kr:'죄송해요, 지금 회의 중이에요. 나중에 전화해 주실 수 있어요?'},
+         {tag:'작업 진행',indo:'Tim sedang melakukan perbaikan di lantai 3.',read:'띰 스당 믈라꾸깐 쁘르바이깐 디 란따이 3.',kr:'팀이 현재 3층에서 수리 작업 중입니다.'}]},
+
+  {id:'p603',cat:'supplement',sub:'시제',
+   indo:'Proyek akan mulai minggu depan',read:'프로옉 아깐 물라이 밍구 드빤',kr:'프로젝트는 다음 주에 시작될 것입니다',memo:'akan=~할 것이다 (미래)',
+   sits:[{tag:'일정 공유',indo:'Safety training akan mulai Senin depan jam 8 pagi.',read:'세이프티 뜨레이닝 아깐 물라이 스닌 드빤 잠 8 빠기.',kr:'안전 교육이 다음 주 월요일 오전 8시에 시작됩니다.'},
+         {tag:'예정 보고',indo:'Kami akan menyelesaikan pekerjaan ini sebelum jam 5 sore.',read:'까미 아깐 므늘레사이깐 쁘끄르자안 이니 스블룸 잠 5 소레.',kr:'저희가 오후 5시 전에 이 작업을 완료할 것입니다.'}]},
+
+  {id:'p604',cat:'supplement',sub:'시제',
+   indo:'Mesin masih berjalan dengan baik',read:'메신 마시 브르잘란 등안 바익',kr:'기계가 아직 잘 작동하고 있습니다',memo:'masih=아직도, 여전히',
+   sits:[{tag:'장비 점검',indo:'Alat ini masih berfungsi dengan baik. Tidak perlu diganti.',read:'알랏 이니 마시 브르풍시 등안 바익. 띠닥 쁘를루 디간띠.',kr:'이 장비는 아직 잘 작동합니다. 교체할 필요 없어요.'},
+         {tag:'재고 확인',indo:'APD-nya masih cukup untuk 2 minggu ke depan.',read:'APD냐 마시 쭈꿉 운뚝 2 밍구 끄 드빤.',kr:'APD는 앞으로 2주 분량이 아직 충분합니다.'}]},
+
+  {id:'p605',cat:'supplement',sub:'시제',
+   indo:'Baru saja ada insiden kecil di lantai 2',read:'바루 사자 아다 인시든 끄찔 디 란따이 2',kr:'방금 2층에서 작은 인시던트가 있었습니다',memo:'baru=막, 방금 (최근 완료)',
+   sits:[{tag:'즉시 보고',indo:'Pak! Baru saja ada insiden di area produksi!',read:'빡! 바루 사자 아다 인시든 디 아레아 프로둑시!',kr:'부장님! 방금 생산 구역에서 인시던트가 발생했습니다!'},
+         {tag:'상황 설명',indo:'Karyawan baru saja selesai evakuasi. Semua aman.',read:'까리아완 바루 사자 슬레사이 에바꾸아시. 스무아 아만.',kr:'직원들이 방금 대피를 마쳤습니다. 모두 안전합니다.'}]},
+
+  // ── 7강: 의문문 ─────────────────────────────────────
+  {id:'p701',cat:'supplement',sub:'의문문',
+   indo:'Anda bekerja di mana?',read:'안다 브끄르자 디 마나?',kr:'당신은 어디서 일하나요?',memo:'di mana=어디에 (장소)',
+   sits:[{tag:'첫 만남',indo:'Maaf, Anda bekerja di departemen mana?',read:'마압, 안다 브끄르자 디 데빠르떼멘 마나?',kr:'실례지만, 어느 부서에서 일하세요?'},
+         {tag:'업무 확인',indo:'Titik kumpul ada di mana kalau ada kebakaran?',read:'띠띡 꿈뿔 아다 디 마나 깔라우 아다 끄바까란?',kr:'화재 시 집결지가 어디에 있나요?'}]},
+
+  {id:'p702',cat:'supplement',sub:'의문문',
+   indo:'Kapan jadwal inspeksi berikutnya?',read:'까빤 자드왈 인스뻭시 브리꿋냐?',kr:'다음 점검 일정이 언제인가요?',memo:'kapan=언제',
+   sits:[{tag:'일정 확인',indo:'Kapan safety meeting berikutnya diadakan?',read:'까빤 세이프티 미팅 브리꿋냐 디아다깐?',kr:'다음 안전 미팅이 언제 열리나요?'},
+         {tag:'작업 계획',indo:'Maintenance dijadwalkan kapan untuk bulan ini?',read:'메인떼난스 디자드왈깐 까빤 운뚝 불란 이니?',kr:'이번 달 유지보수가 언제로 예정되어 있나요?'}]},
+
+  {id:'p703',cat:'supplement',sub:'의문문',
+   indo:'Mengapa mesin ini sering rusak?',read:'믕아빠 메신 이니 스링 루삭?',kr:'왜 이 기계는 자주 고장나나요?',memo:'mengapa/kenapa=왜 (이유)',
+   sits:[{tag:'문제 파악',indo:'Mengapa alat ini tidak berfungsi? Ada masalah apa?',read:'믕아빠 알랏 이니 띠닥 브르풍시? 아다 마살라 아빠?',kr:'왜 이 장비가 작동을 안 하나요? 무슨 문제가 있나요?'},
+         {tag:'사고 조사',indo:'Kenapa kecelakaan itu bisa terjadi? Perlu diselidiki.',read:'끄나빠 끄쩰라까안 이뚜 비사 뜨르자디? 쁘를루 디슬리디끼.',kr:'왜 그 사고가 발생했나요? 조사가 필요합니다.'}]},
+
+  {id:'p704',cat:'supplement',sub:'의문문',
+   indo:'Berapa lama proses perbaikan ini?',read:'브라빠 라마 프로세스 쁘르바이깐 이니?',kr:'이 수리 과정이 얼마나 걸리나요?',memo:'berapa lama=얼마나 오래',
+   sits:[{tag:'작업 시간',indo:'Berapa lama waktu yang dibutuhkan untuk perbaikan ini?',read:'브라빠 라마 왁뚜 양 디부뚜깐 운뚝 쁘르바이깐 이니?',kr:'이 수리에 필요한 시간이 얼마나 되나요?'},
+         {tag:'일정 조율',indo:'Berapa jam lembur yang diizinkan per hari?',read:'브라빠 잠 름부르 양 디이지닌 뻐르 하리?',kr:'하루에 허용되는 초과근무 시간이 몇 시간인가요?'}]},
+
+  // ── 8강: 숫자 ───────────────────────────────────────
+  {id:'p801',cat:'supplement',sub:'숫자',
+   indo:'Rapat dimulai pukul 9 tepat',read:'라빳 디물라이 뿔꿀 9 떼빳',kr:'회의는 정확히 9시에 시작됩니다',memo:'pukul=~시 (격식) / jam=시간/~시 (일반)',
+   sits:[{tag:'일정 알림',indo:'Safety briefing dimulai pukul 7 pagi. Jangan terlambat!',read:'세이프티 브리핑 디물라이 뿔꿀 7 빠기. 장안 뜨를람밧!',kr:'안전 브리핑이 오전 7시에 시작됩니다. 늦지 마세요!'},
+         {tag:'퇴근 시간',indo:'Jam kerja sampai pukul 5 sore. Lembur harus izin dulu.',read:'잠 끄르자 삼빠이 뿔꿀 5 소레. 름부르 하루스 이진 둘루.',kr:'근무 시간은 오후 5시까지입니다. 초과근무는 먼저 허가받아야 해요.'}]},
+
+  {id:'p802',cat:'supplement',sub:'숫자',
+   indo:'Ada 3 orang karyawan yang tidak hadir hari ini',read:'아다 3 오랑 까리아완 양 띠닥 하디르 하리 이니',kr:'오늘 결근한 직원이 3명 있습니다',memo:'기수+orang=~명 / orang=사람',
+   sits:[{tag:'출결 보고',indo:'Hari ini ada 2 orang sakit dan 1 orang izin.',read:'하리 이니 아다 2 오랑 사낏 단 1 오랑 이진.',kr:'오늘 2명이 아프고 1명이 허가를 받았습니다.'},
+         {tag:'팀 편성',indo:'Tim kita terdiri dari 10 orang termasuk supervisor.',read:'띰 끼따 뜨르디리 다리 10 오랑 뜨르마숙 수뻐르바이저.',kr:'우리 팀은 감독자 포함 10명으로 구성됩니다.'}]},
+
+  {id:'p803',cat:'supplement',sub:'숫자',
+   indo:'Toilet ada di lantai 2 sebelah kanan',read:'또일렛 아다 디 란따이 2 스블라 까난',kr:'화장실은 2층 오른쪽에 있습니다',memo:'lantai=층 / pertama=첫째(1층은 lantai 1)',
+   sits:[{tag:'길 안내',indo:'Ruang P3K ada di lantai 1, dekat pintu masuk.',read:'루앙 P3K 아다 디 란따이 1, 드깟 삔뚜 마숙.',kr:'응급처치실은 1층 입구 근처에 있습니다.'},
+         {tag:'집결지',indo:'Titik kumpul ada di lantai dasar, di luar gedung.',read:'띠띡 꿈뿔 아다 디 란따이 다사르, 디 루아르 그둥.',kr:'집결지는 건물 밖 1층에 있습니다.'}]},
+
+  // ── 9강: 빈도부사 ────────────────────────────────────
+  {id:'p901',cat:'supplement',sub:'빈도부사',
+   indo:'Saya selalu cek APD setiap pagi',read:'사야 슬랄루 쩩 APD 스띠압 빠기',kr:'저는 매일 아침 항상 APD를 점검합니다',memo:'selalu=항상 (가장 높은 빈도)',
+   sits:[{tag:'습관 표현',indo:'Kami selalu lakukan safety briefing sebelum mulai kerja.',read:'까미 슬랄루 라꾸깐 세이프티 브리핑 스블룸 물라이 끄르자.',kr:'저희는 항상 작업 시작 전에 안전 브리핑을 합니다.'},
+         {tag:'규칙 강조',indo:'Selalu pakai helm di area produksi, tanpa pengecualian!',read:'슬랄루 빠까이 헬름 디 아레아 프로둑시, 딴빠 쁭으쭈알리안!',kr:'생산 구역에서는 예외 없이 항상 헬멧을 착용하세요!'}]},
+
+  {id:'p902',cat:'supplement',sub:'빈도부사',
+   indo:'Sering ada kemacetan di jalan ini pagi hari',read:'스링 아다 끄마쩻딴 디 잘란 이니 빠기 하리',kr:'이 길은 아침에 자주 막힙니다',memo:'sering=자주',
+   sits:[{tag:'출퇴근 팁',indo:'Jalan ini sering macet jam 7-9 pagi. Lebih baik berangkat lebih awal.',read:'잘란 이니 스링 마쩻 잠 7-9 빠기. 르비 바익 브랑깟 르비 아왈.',kr:'이 길은 오전 7~9시에 자주 막혀요. 더 일찍 출발하는 게 나아요.'},
+         {tag:'안전 점검',indo:'Mesin ini sering bermasalah. Perlu perawatan rutin.',read:'메신 이니 스링 브르마살라. 쁘를루 쁘라와딴 루띤.',kr:'이 기계는 자주 문제가 생겨요. 정기 유지보수가 필요합니다.'}]},
+
+  {id:'p903',cat:'supplement',sub:'빈도부사',
+   indo:'Kadang-kadang ada lembur di hari Sabtu',read:'까당까당 아다 름부르 디 하리 삽뚜',kr:'가끔 토요일에 초과근무가 있습니다',memo:'kadang-kadang=가끔',
+   sits:[{tag:'일정 안내',indo:'Kadang-kadang ada meeting mendadak, harap siap.',read:'까당까당 아다 미팅 믄다닥, 하랍 시압.',kr:'가끔 갑작스러운 미팅이 있으니 준비해 두세요.'},
+         {tag:'날씨 주의',indo:'Kadang-kadang hujan tiba-tiba di sore hari. Bawa payung.',read:'까당까당 후잔 띠바띠바 디 소레 하리. 바와 빠융.',kr:'가끔 오후에 갑자기 비가 옵니다. 우산 챙기세요.'}]},
+
+  // ── 10강: 전치사 ─────────────────────────────────────
+  {id:'p1001',cat:'supplement',sub:'전치사',
+   indo:'Kunci ada di atas meja saya',read:'꾼찌 아다 디 아따스 메자 사야',kr:'열쇠는 제 책상 위에 있습니다',memo:'di atas=위에 / di bawah=아래에 / di depan=앞에',
+   sits:[{tag:'물건 위치',indo:'Dokumen ada di dalam laci meja saya.',read:'도꾸멘 아다 디 달람 라찌 메자 사야.',kr:'서류는 제 책상 서랍 안에 있습니다.'},
+         {tag:'장비 위치',indo:'APAR ada di sebelah kiri pintu masuk.',read:'APAR 아다 디 스블라 끼리 삔뚜 마숙.',kr:'소화기는 입구 왼쪽에 있습니다.'}]},
+
+  {id:'p1002',cat:'supplement',sub:'전치사',
+   indo:'Saya berangkat ke kantor dari rumah jam 7',read:'사야 브랑깟 끄 깐또르 다리 루마 잠 7',kr:'저는 집에서 7시에 사무실로 출발합니다',memo:'ke=~로 (방향) / dari=~에서 (출발점)',
+   sits:[{tag:'출퇴근',indo:'Dari rumah ke kantor butuh waktu 1 jam naik motor.',read:'다리 루마 끄 깐또르 부뚜 왁뚜 1 잠 나익 모또르.',kr:'집에서 사무실까지 오토바이로 1시간 걸려요.'},
+         {tag:'현장 이동',indo:'Kita pergi ke area produksi dari ruang meeting sekarang.',read:'끼따 뻐르기 끄 아레아 프로둑시 다리 루앙 미팅 스까랑.',kr:'지금 회의실에서 생산 구역으로 이동합시다.'}]},
+
+  {id:'p1003',cat:'supplement',sub:'전치사',
+   indo:'Tolong kirim laporan kepada saya',read:'똘롱 끼림 라뽀란 끄빠다 사야',kr:'저에게 보고서를 보내 주세요',memo:'kepada=~에게 (사람에게 전달)',
+   sits:[{tag:'업무 지시',indo:'Tolong kirim hasil inspeksi kepada saya sebelum jam 3.',read:'똘롱 끼림 하실 인스뻭시 끄빠다 사야 스블룸 잠 3.',kr:'3시 전에 점검 결과를 저에게 보내 주세요.'},
+         {tag:'연락 요청',indo:'Laporkan semua insiden kepada supervisor segera.',read:'라뽀르깐 스무아 인시든 끄빠다 수뻐르바이저 스그라.',kr:'모든 인시던트를 즉시 감독자에게 보고하세요.'}]},
+
+  {id:'p1004',cat:'supplement',sub:'전치사',
+   indo:'Bekerja di sini sampai jam 5 sore',read:'브끄르자 디 시니 삼빠이 잠 5 소레',kr:'여기서 오후 5시까지 일합니다',memo:'sampai=~까지 (시간·장소)',
+   sits:[{tag:'근무 시간',indo:'Kita bekerja dari jam 8 pagi sampai jam 5 sore.',read:'끼따 브끄르자 다리 잠 8 빠기 삼빠이 잠 5 소레.',kr:'우리는 오전 8시부터 오후 5시까지 일합니다.'},
+         {tag:'작업 완료',indo:'Pekerjaan ini harus selesai sampai besok pagi.',read:'쁘끄르자안 이니 하루스 슬레사이 삼빠이 베속 빠기.',kr:'이 작업은 내일 아침까지 완료되어야 합니다.'}]},
+
+  // ── 11강: 접속사 ─────────────────────────────────────
+  {id:'p1101',cat:'supplement',sub:'접속사',
+   indo:'Pakai helm dan rompi keselamatan',read:'빠까이 헬름 단 롬삐 끄슬라마딴',kr:'헬멧과 안전조끼를 착용하세요',memo:'dan=그리고 (나열)',
+   sits:[{tag:'APD 착용',indo:'Wajib pakai helm, rompi, dan sepatu safety di sini.',read:'와집 빠까이 헬름, 롬삐, 단 스빠뚜 세이프티 디 시니.',kr:'여기서는 헬멧, 안전조끼, 안전화를 반드시 착용해야 합니다.'},
+         {tag:'작업 완료',indo:'Saya sudah cek mesin dan buat laporannya.',read:'사야 수다 쩩 메신 단 부앗 라뽀란냐.',kr:'기계 점검하고 보고서도 작성했습니다.'}]},
+
+  {id:'p1102',cat:'supplement',sub:'접속사',
+   indo:'Mau minum kopi atau teh?',read:'마우 미눔 꼬삐 아따우 떼?',kr:'커피 드시겠어요, 아니면 차 드시겠어요?',memo:'atau=또는, 아니면 (선택)',
+   sits:[{tag:'손님 대접',indo:'Silakan duduk. Mau minum kopi atau air putih?',read:'실라깐 두둑. 마우 미눔 꼬삐 아따우 아이르 뿌띠?',kr:'앉으세요. 커피 드시겠어요, 아니면 생수 드시겠어요?'},
+         {tag:'일정 조율',indo:'Meeting bisa hari Selasa atau Rabu. Yang mana lebih baik?',read:'미팅 비사 하리 슬라사 아따우 라부. 양 마나 르비 바익?',kr:'미팅을 화요일이나 수요일에 할 수 있어요. 어느 날이 더 좋아요?'}]},
+
+  {id:'p1103',cat:'supplement',sub:'접속사',
+   indo:'Saya sudah coba, tetapi masih belum berhasil',read:'사야 수다 쪼바, 떼따삐 마시 블룸 브르하실',kr:'시도해봤지만 아직 성공하지 못했습니다',memo:'tetapi/tapi=하지만, 그러나',
+   sits:[{tag:'진행 보고',indo:'Sudah dicoba diperbaiki, tetapi masih ada masalah.',read:'수다 디쪼바 디뻐르바이끼, 떼따삐 마시 아다 마살라.',kr:'수리를 시도해봤지만, 아직도 문제가 있습니다.'},
+         {tag:'노력 표현',indo:'Saya sudah belajar bahasa Indonesia, tapi masih perlu banyak latihan.',read:'사야 수다 블라자르 바하사 인도네시아, 따삐 마시 쁘를루 바냑 라띠한.',kr:'인도네시아어 공부했는데, 아직 많은 연습이 필요합니다.'}]},
+
+  {id:'p1104',cat:'supplement',sub:'접속사',
+   indo:'Karena hujan, kita terlambat tiba',read:'까르나 후잔, 끼따 뜨를람밧 띠바',kr:'비 때문에 늦게 도착했습니다',memo:'karena=왜냐하면, ~때문에 (이유)',
+   sits:[{tag:'지각 사유',indo:'Maaf terlambat, karena ada kecelakaan di jalan tadi.',read:'마압 뜨를람밧, 까르나 아다 끄쩰라까안 디 잘란 따디.',kr:'죄송합니다 늦었어요, 아까 길에서 사고가 있었거든요.'},
+         {tag:'작업 지연',indo:'Pekerjaan terlambat karena cuaca hujan deras.',read:'쁘끄르자안 뜨를람밧 까르나 쭈아짜 후잔 드라스.',kr:'폭우 때문에 작업이 지연됐습니다.'}]},
+
+  {id:'p1105',cat:'supplement',sub:'접속사',
+   indo:'Kalau ada masalah, langsung lapor ke saya',read:'깔라우 아다 마살라, 랑숭 라뽀르 끄 사야',kr:'문제가 있으면 바로 저에게 보고하세요',memo:'kalau/jika=만약 ~라면 (조건)',
+   sits:[{tag:'안전 지시',indo:'Kalau ada bahaya, langsung tekan tombol darurat!',read:'깔라우 아다 바하야, 랑숭 떼깐 똠볼 다루랏!',kr:'위험이 있으면 즉시 비상 버튼을 누르세요!'},
+         {tag:'업무 지침',indo:'Jika tidak tahu SOP-nya, tanya dulu ke supervisor.',read:'지까 띠닥 따우 에스오삐냐, 따냐 둘루 끄 수뻐르바이저.',kr:'SOP를 모르면 먼저 감독자에게 물어보세요.'}]},
+
+  // ── 12강: 비교급 ─────────────────────────────────────
+  {id:'p1201',cat:'supplement',sub:'비교급',
+   indo:'Cara ini lebih aman daripada cara lama',read:'짜라 이니 르비 아만 다리빠다 짜라 라마',kr:'이 방법이 예전 방법보다 더 안전합니다',memo:'lebih~daripada=~보다 더',
+   sits:[{tag:'방법 개선',indo:'Prosedur baru ini lebih aman daripada prosedur lama.',read:'프로세두르 바루 이니 르비 아만 다리빠다 프로세두르 라마.',kr:'새 절차가 기존 절차보다 더 안전합니다.'},
+         {tag:'장비 비교',indo:'Alat baru ini lebih ringan dan lebih kuat daripada yang lama.',read:'알랏 바루 이니 르비 링안 단 르비 꾸앗 다리빠다 양 라마.',kr:'새 장비는 기존 것보다 더 가볍고 더 튼튼합니다.'}]},
+
+  {id:'p1202',cat:'supplement',sub:'비교급',
+   indo:'Bandung lebih sejuk daripada Jakarta',read:'반둥 르비 스죽 다리빠다 자카르따',kr:'반둥이 자카르타보다 더 시원합니다',memo:'sejuk=시원하다 / panas=덥다',
+   sits:[{tag:'날씨 비교',indo:'Kota Cilegon lebih panas daripada Bandung.',read:'꼬따 찔레곤 르비 빠나스 다리빠다 반둥.',kr:'찔레곤은 반둥보다 더 덥습니다.'},
+         {tag:'생활 팁',indo:'Di dalam pabrik jauh lebih panas daripada di luar.',read:'디 달람 빠브릭 자우 르비 빠나스 다리빠다 디 루아르.',kr:'공장 안이 밖보다 훨씬 더 덥습니다.'}]},
+
+  {id:'p1203',cat:'supplement',sub:'비교급',
+   indo:'Ini tempat paling aman di area ini',read:'이니 뗌빳 빨링 아만 디 아레아 이니',kr:'이곳이 이 구역에서 가장 안전한 곳입니다',memo:'paling/ter-=가장 (최상급)',
+   sits:[{tag:'대피 유도',indo:'Kumpul di sini! Ini titik kumpul yang paling aman.',read:'꿈뿔 디 시니! 이니 띠띡 꿈뿔 양 빨링 아만.',kr:'여기 모이세요! 이곳이 가장 안전한 집결지입니다.'},
+         {tag:'경로 안내',indo:'Jalur ini adalah jalur evakuasi tercepat.',read:'잘루르 이니 아달라 잘루르 에바꾸아시 뜨르쩨빳.',kr:'이 경로가 가장 빠른 대피로입니다.'}]},
+
+  {id:'p1204',cat:'supplement',sub:'비교급',
+   indo:'Semakin cepat dilaporkan, semakin baik',read:'스마낀 쩨빳 딜라뽀르깐, 스마낀 바익',kr:'빨리 보고할수록 더 좋습니다',memo:'semakin~semakin=~할수록 더',
+   sits:[{tag:'보고 독려',indo:'Semakin cepat insiden dilaporkan, semakin mudah diselesaikan.',read:'스마낀 쩨빳 인시든 딜라뽀르깐, 스마낀 무다 디슬레사이깐.',kr:'인시던트를 빨리 보고할수록, 해결하기도 더 쉽습니다.'},
+         {tag:'학습 격려',indo:'Semakin sering berlatih, semakin lancar bahasa Indonesia Anda.',read:'스마낀 스링 브를라띠, 스마낀 란짜르 바하사 인도네시아 안다.',kr:'연습을 많이 할수록 인도네시아어가 더 유창해집니다.'}]},
+];
+
+// ══════════════════════════════════════════════════════
+// EBS 초급 인도네시아어 (2019) — 1강~16강 핵심 어휘·회화
+// 카테고리: 'ebs'
+// ══════════════════════════════════════════════════════
+const EBS = [
+
+  // ── 1강: 인도네시아어 문자 및 발음 ────────────────────
+  {id:'e101',cat:'ebs',sub:'1강·인사말',
+   indo:'Selamat pagi / siang / sore / malam',read:'슬라맛 빠기 / 시앙 / 소레 / 말람',kr:'좋은 아침/낮/오후/저녁입니다',memo:'시간대별 인사 — 하루 4번 다르게',
+   sits:[{tag:'출근 인사',indo:'Selamat pagi, Pak! Apa kabar?',read:'슬라맛 빠기, 빡! 아빠 까바르?',kr:'좋은 아침입니다, 선생님! 잘 지내셨어요?'},
+         {tag:'퇴근 인사',indo:'Selamat sore! Sampai besok ya.',read:'슬라맛 소레! 삼빠이 베속 야.',kr:'좋은 오후입니다! 내일 봬요.'}]},
+
+  {id:'e102',cat:'ebs',sub:'1강·인사말',
+   indo:'Nama saya... Saya dari Korea',read:'나마 사야... 사야 다리 꼬레아',kr:'제 이름은... 저는 한국에서 왔습니다',memo:'첫 만남 자기소개 기본 공식',
+   sits:[{tag:'자기소개',indo:'Nama saya Haksub. Saya dari Korea. Senang bertemu.',read:'나마 사야 학섭. 사야 다리 꼬레아. 스낭 브르뜨무.',kr:'제 이름은 학섭입니다. 한국에서 왔어요. 만나서 반가워요.'},
+         {tag:'직장 소개',indo:'Saya bekerja sebagai safety officer di POSCO.',read:'사야 브끄르자 스바가이 세이프티 오피서 디 포스꼬.',kr:'저는 포스코에서 안전관리자로 일합니다.'}]},
+
+  {id:'e103',cat:'ebs',sub:'1강·인사말',
+   indo:'Permisi / Maaf / Terima kasih / Sama-sama',read:'쁘르미시 / 마압 / 뜨리마 까시 / 사마사마',kr:'실례합니다 / 죄송합니다 / 감사합니다 / 천만에요',memo:'일상에서 가장 자주 쓰는 4가지',
+   sits:[{tag:'도움 요청',indo:'Permisi, bisa tolong saya?',read:'쁘르미시, 비사 똘롱 사야?',kr:'실례합니다, 도와주실 수 있어요?'},
+         {tag:'감사 표현',indo:'Terima kasih banyak! — Sama-sama.',read:'뜨리마 까시 바냑! — 사마사마.',kr:'정말 감사합니다! — 천만에요.'}]},
+
+  // ── 2강: 인사말과 대화 ─────────────────────────────
+  {id:'e201',cat:'ebs',sub:'2강·안부',
+   indo:'Apa kabar? — Baik-baik saja.',read:'아빠 까바르? — 바익바익 사자.',kr:'잘 지냈어요? — 잘 지냈어요.',memo:'처음 만남이 아닌 아는 사람에게 사용',
+   sits:[{tag:'동료 안부',indo:'Halo! Apa kabar? — Baik, terima kasih.',read:'할로! 아빠 까바르? — 바익, 뜨리마 까시.',kr:'안녕! 잘 지내? — 잘 지내, 고마워.'},
+         {tag:'다른 대답',indo:'Sibuk sekali. Kamu sendiri?',read:'시북 스까리. 까무 슨디리?',kr:'너무 바빠요. 당신은요?'}]},
+
+  {id:'e202',cat:'ebs',sub:'2강·안부',
+   indo:'Lagi ngapain? — Aku lagi makan siang.',read:'라기 응아빠인? — 아꾸 라기 마깐 시앙.',kr:'지금 뭐해? — 나 점심 먹고 있어.',memo:'lagi+동사=지금 ~하는 중 (구어체)',
+   sits:[{tag:'문자/카카오',indo:'Eh, lagi ngapain? Mau makan bareng nggak?',read:'에, 라기 응아빠인? 마우 마깐 바렝 낙?',kr:'야, 지금 뭐해? 같이 밥 먹을래?'},
+         {tag:'바쁠 때',indo:'Aku lagi kerja. Nanti ya.',read:'아꾸 라기 끄르자. 난띠 야.',kr:'나 지금 일하고 있어. 나중에.'}]},
+
+  {id:'e203',cat:'ebs',sub:'2강·안부',
+   indo:'Biasa saja. / Kurang baik. / Sibuk sekali.',read:'비아사 사자. / 꾸랑 바익. / 시북 스까리.',kr:'그냥 그래요. / 좋지 않아요. / 너무 바빠요.',memo:'Apa kabar?에 대한 다양한 대답',
+   sits:[{tag:'솔직한 대답',indo:'Kurang baik, aku capek banget hari ini.',read:'꾸랑 바익, 아꾸 짜뻭 방엣 하리 이니.',kr:'별로야, 오늘 엄청 피곤해.'},
+         {tag:'바쁜 상황',indo:'Aduh, sibuk sekali! Proyeknya banyak.',read:'아두, 시북 스까리! 프로옉냐 바냑.',kr:'아이고, 너무 바빠! 프로젝트가 많아.'}]},
+
+  // ── 3강: 지시대명사 & 호칭 ──────────────────────────
+  {id:'e301',cat:'ebs',sub:'3강·지시대명사',
+   indo:'Ini apa? — Ini kopi aku.',read:'이니 아빠? — 이니 꼬삐 아꾸.',kr:'이게 뭐야? — 이건 내 커피야.',memo:'ini=이것(가까운 것) / itu=저것(먼 것)',
+   sits:[{tag:'물건 확인',indo:'Ini apa? Bisa saya pakai?',read:'이니 아빠? 비사 사야 빠까이?',kr:'이게 뭐예요? 제가 써도 될까요?'},
+         {tag:'소개',indo:'Ini teman aku, namanya Budi.',read:'이니 뜨만 아꾸, 나마냐 부디.',kr:'얘는 내 친구야, 이름은 부디야.'}]},
+
+  {id:'e302',cat:'ebs',sub:'3강·호칭',
+   indo:'Bapak/Ibu (Pak/Bu) — 남성/여성 어른 존칭',read:'바빡/이부 (빡/부)',kr:'선생님 (남) / 선생님 (여) — 직장·사회생활',memo:'이름 앞에 붙여 사용: Pak Andi, Bu Sari',
+   sits:[{tag:'상사 호칭',indo:'Pak Andi, ada waktu sebentar?',read:'빡 안디, 아다 왁뚜 스번따르?',kr:'안디 선생님, 잠깐 시간 있으세요?'},
+         {tag:'여성 상사',indo:'Bu Sari, laporan sudah saya kirim.',read:'부 사리, 라뽀란 수다 사야 끼림.',kr:'사리 선생님, 보고서 이미 보냈습니다.'}]},
+
+  {id:'e303',cat:'ebs',sub:'3강·호칭',
+   indo:'Mas (남) / Mbak (여) — 젊은 직원 호칭',read:'마스 / 음박',kr:'식당·가게에서 젊은 직원 부를 때',memo:'자바어 유래 — 서비스 업종에서 주로 사용',
+   sits:[{tag:'식당에서',indo:'Mas! Minta menu dulu ya.',read:'마스! 민따 메누 둘루 야.',kr:'저기요! 메뉴판 주세요.'},
+         {tag:'가게에서',indo:'Mbak, ini ada ukuran M nggak?',read:'음박, 이니 아다 우꾸란 엠 낙?',kr:'저기요, 이거 M 사이즈 있어요?'}]},
+
+  // ── 4강: 위치 표현 ──────────────────────────────────
+  {id:'e401',cat:'ebs',sub:'4강·위치',
+   indo:'Ada di mana? — Ada di...',read:'아다 디 마나? — 아다 디...',kr:'어디에 있어요? — ...에 있어요.',memo:'ada di+장소 = ~에 있다',
+   sits:[{tag:'위치 묻기',indo:'Kamar mandi ada di mana? — Ada di lantai 1.',read:'까마르 만디 아다 디 마나? — 아다 디 란따이 1.',kr:'화장실 어디에 있어요? — 1층에 있어요.'},
+         {tag:'사무실 위치',indo:'Kantor safety ada di mana? — Ada di gedung B.',read:'깐또르 세이프티 아다 디 마나? — 아다 디 그둥 베.',kr:'안전 사무실이 어디에 있어요? — B동에 있어요.'}]},
+
+  {id:'e402',cat:'ebs',sub:'4강·위치',
+   indo:'di dalam / di luar / di atas / di bawah',read:'디 달람 / 디 루아르 / 디 아따스 / 디 바와',kr:'안에 / 밖에 / 위에 / 아래에',memo:'위치 전치사 4가지 — 가장 자주 쓰임',
+   sits:[{tag:'물건 위치',indo:'Kunci ada di dalam laci meja.',read:'꾼찌 아다 디 달람 라찌 메자.',kr:'열쇠는 책상 서랍 안에 있어요.'},
+         {tag:'안전 표지',indo:'Alat pemadam ada di bawah tangga.',read:'알랏 뻐마담 아다 디 바와 땅가.',kr:'소화기는 계단 아래에 있어요.'}]},
+
+  {id:'e403',cat:'ebs',sub:'4강·위치',
+   indo:'Sampai nanti! / Sampai besok!',read:'삼빠이 난띠! / 삼빠이 베속!',kr:'이따가 봐요! / 내일 봬요!',memo:'sampai=~까지 / 작별 인사로 활용',
+   sits:[{tag:'퇴근 인사',indo:'Oke, sampai besok! Hati-hati di jalan.',read:'오께, 삼빠이 베속! 하띠하띠 디 잘란.',kr:'알겠어, 내일 봐! 길 조심해.'},
+         {tag:'잠깐 자리 비울 때',indo:'Aku ke toilet dulu. Sampai nanti ya!',read:'아꾸 끄 또일렛 둘루. 삼빠이 난띠 야!',kr:'나 화장실 잠깐 다녀올게. 이따 봐!'}]},
+
+  // ── 5강: 음식 주문 ──────────────────────────────────
+  {id:'e501',cat:'ebs',sub:'5강·음식',
+   indo:'Mau pesan apa? — Minta nasi goreng satu.',read:'마우 뻬산 아빠? — 민따 나시 고렝 사뚜.',kr:'뭐 주문하시겠어요? — 나시고렝 하나 주세요.',memo:'minta=주세요 (정중한 주문 표현)',
+   sits:[{tag:'식당 주문',indo:'Minta nasi goreng satu, tidak pedas ya.',read:'민따 나시 고렝 사뚜, 띠닥 뻬다스 야.',kr:'나시고렝 하나 주세요, 맵지 않게요.'},
+         {tag:'음료 추가',indo:'Minumnya? — Minta aqua satu.',read:'미눔냐? — 민따 아쿠아 사뚜.',kr:'음료는요? — 생수 하나 주세요.'}]},
+
+  {id:'e502',cat:'ebs',sub:'5강·음식',
+   indo:'Bagaimana rasanya? — Enak sekali!',read:'바가이마나 라사냐? — 에낙 스까리!',kr:'맛이 어때요? — 정말 맛있어요!',memo:'rasa=맛 / enak=맛있다 / pedas=맵다',
+   sits:[{tag:'음식 칭찬',indo:'Wah, enak sekali! Ini namanya apa?',read:'와, 에낙 스까리! 이니 나마냐 아빠?',kr:'와, 정말 맛있다! 이게 이름이 뭐예요?'},
+         {tag:'맵기 조절',indo:'Maaf, terlalu pedas. Bisa kurang pedas?',read:'마압, 뜨를랄루 뻬다스. 비사 꾸랑 뻬다스?',kr:'죄송해요, 너무 매워요. 덜 맵게 할 수 있어요?'}]},
+
+  {id:'e503',cat:'ebs',sub:'5강·음식',
+   indo:'Berapa harganya? — Berapa semuanya?',read:'브라빠 하르가냐? — 브라빠 스무아냐?',kr:'얼마예요? — 전부 얼마예요?',memo:'계산할 때 필수 표현',
+   sits:[{tag:'가격 확인',indo:'Berapa harganya? — Lima belas ribu rupiah.',read:'브라빠 하르가냐? — 리마 블라스 리부 루삐아.',kr:'얼마예요? — 15,000루피아입니다.'},
+         {tag:'계산 요청',indo:'Minta bon. Berapa semuanya?',read:'민따 본. 브라빠 스무아냐?',kr:'계산서 주세요. 총 얼마예요?'}]},
+
+  // ── 6강: 쇼핑 ──────────────────────────────────────
+  {id:'e601',cat:'ebs',sub:'6강·쇼핑',
+   indo:'Ada ukuran...? / Ada warna...?',read:'아다 우꾸란...? / 아다 와르나...?',kr:'...사이즈 있어요? / ...색깔 있어요?',memo:'쇼핑할 때 기본 질문',
+   sits:[{tag:'옷 구매',indo:'Ada ukuran L? Warna biru ada nggak?',read:'아다 우꾸란 엘? 와르나 비루 아다 낙?',kr:'L 사이즈 있어요? 파란색은요?'},
+         {tag:'재고 확인',indo:'Maaf, stoknya habis. Ada warna lain.',read:'마압, 스똑냐 하비스. 아다 와르나 라인.',kr:'죄송해요, 재고가 없어요. 다른 색은 있어요.'}]},
+
+  {id:'e602',cat:'ebs',sub:'6강·쇼핑',
+   indo:'Bisa kurang? — Mahal banget!',read:'비사 꾸랑? — 마할 방엣!',kr:'깎아줄 수 있어요? — 너무 비싸요!',memo:'시장 흥정 필수 표현',
+   sits:[{tag:'흥정',indo:'Mahal banget! Bisa kurang sedikit?',read:'마할 방엣! 비사 꾸랑 스디낏?',kr:'너무 비싸요! 조금만 깎아줄 수 있어요?'},
+         {tag:'최종 가격',indo:'Oke deh, segini aja ya. Pas nggak?',read:'오께 데, 스기니 아자 야. 빠스 낙?',kr:'알겠어요, 이 정도만요. 딱 맞죠?'}]},
+
+  // ── 7강: 교통 ───────────────────────────────────────
+  {id:'e701',cat:'ebs',sub:'7강·교통',
+   indo:'Naik apa? — Naik ojek / taksi / bus',read:'나익 아빠? — 나익 오젝 / 딱시 / 부스',kr:'뭐 타고 가요? — 오젝/택시/버스 타요',memo:'naik=타다 / turun=내리다',
+   sits:[{tag:'이동 방법',indo:'Macet banget! Bagaimana kalau naik ojek?',read:'마쩻 방엣! 바가이마나 깔라우 나익 오젝?',kr:'많이 막히네요! 오젝 타는 거 어때요?'},
+         {tag:'목적지',indo:'Pak, antar saya ke stasiun Cilegon.',read:'빡, 안따르 사야 끄 스따시운 찔레곤.',kr:'기사님, 찔레곤역까지 데려다주세요.'}]},
+
+  {id:'e702',cat:'ebs',sub:'7강·교통',
+   indo:'Ke mana? / Mau ke mana?',read:'끄 마나? / 마우 끄 마나?',kr:'어디 가요? / 어디 가려고요?',memo:'인도네시아인의 일상 인사말로도 사용',
+   sits:[{tag:'인사 겸 질문',indo:'Mau ke mana? — Mau ke kantor.',read:'마우 끄 마나? — 마우 끄 깐또르.',kr:'어디 가요? — 사무실에 가요.'},
+         {tag:'택시',indo:'Mau ke mana, Pak? — Ke POSCO, Pak.',read:'마우 끄 마나, 빡? — 끄 포스꼬, 빡.',kr:'어디 가세요? — 포스코요.'}]},
+
+  {id:'e703',cat:'ebs',sub:'7강·교통',
+   indo:'Berapa jauh dari sini? — Kira-kira 30 menit.',read:'브라빠 자우 다리 시니? — 끼라끼라 30 므닛.',kr:'여기서 얼마나 멀어요? — 약 30분이에요.',memo:'kira-kira=대략, 약',
+   sits:[{tag:'거리 확인',indo:'Berapa jauh dari sini ke POSCO? — Sekitar 20 menit.',read:'브라빠 자우 다리 시니 끄 포스꼬? — 스끼따르 20 므닛.',kr:'여기서 포스코까지 얼마나 멀어요? — 약 20분이요.'},
+         {tag:'막힐 때',indo:'Macet, jadi kira-kira 1 jam.',read:'마쩻, 자디 끼라끼라 1 잠.',kr:'막혀서 약 1시간이요.'}]},
+
+  // ── 8강: 사람 묻기/소개 ─────────────────────────────
+  {id:'e801',cat:'ebs',sub:'8강·사람',
+   indo:'Siapa dia? / Siapa namanya?',read:'시아빠 디아? / 시아빠 나마냐?',kr:'그/그녀는 누구예요? / 이름이 뭐예요?',memo:'siapa=누구 (사람에게만 사용)',
+   sits:[{tag:'소개 요청',indo:'Siapa orang itu? — Itu atasan saya, Pak Andi.',read:'시아빠 오랑 이뚜? — 이뚜 아따산 사야, 빡 안디.',kr:'저 사람 누구예요? — 제 상사, 안디 선생님이에요.'},
+         {tag:'전화',indo:'Halo, ini siapa? — Ini Haksub dari Korea.',read:'할로, 이니 시아빠? — 이니 학섭 다리 꼬레아.',kr:'여보세요, 누구세요? — 한국에서 온 학섭이에요.'}]},
+
+  {id:'e802',cat:'ebs',sub:'8강·사람',
+   indo:'Berasal dari mana? — Saya dari Korea.',read:'브라살 다리 마나? — 사야 다리 꼬레아.',kr:'어디 출신이에요? — 저는 한국에서 왔어요.',memo:'berasal dari=~출신이다',
+   sits:[{tag:'출신 묻기',indo:'Anda berasal dari mana? — Saya dari Korea, dari kota Pohang.',read:'안다 브라살 다리 마나? — 사야 다리 꼬레아, 다리 꼬따 뽀항.',kr:'어디 출신이세요? — 한국, 포항 출신이에요.'},
+         {tag:'동료에게',indo:'Kamu orang mana? — Aku orang Jawa.',read:'까무 오랑 마나? — 아꾸 오랑 자와.',kr:'어디 사람이야? — 나 자바 사람이야.'}]},
+
+  // ── 9강: 날짜·요일·시간 ─────────────────────────────
+  {id:'e901',cat:'ebs',sub:'9강·날짜시간',
+   indo:'Hari ini hari apa? — Hari Senin.',read:'하리 이니 하리 아빠? — 하리 스닌.',kr:'오늘 무슨 요일이에요? — 월요일이에요.',memo:'Senin/Selasa/Rabu/Kamis/Jumat/Sabtu/Minggu',
+   sits:[{tag:'요일 확인',indo:'Hari ini hari apa? — Hari Jumat.',read:'하리 이니 하리 아빠? — 하리 쥬맛.',kr:'오늘 무슨 요일이에요? — 금요일이에요.'},
+         {tag:'미팅 날짜',indo:'Meeting-nya hari Senin jam 9.',read:'미팅냐 하리 스닌 잠 9.',kr:'미팅이 월요일 9시예요.'}]},
+
+  {id:'e902',cat:'ebs',sub:'9강·날짜시간',
+   indo:'Jam berapa sekarang? — Jam 3 sore.',read:'잠 브라빠 스까랑? — 잠 3 소레.',kr:'지금 몇 시예요? — 오후 3시예요.',memo:'pagi=오전 / siang=낮 / sore=오후 / malam=저녁',
+   sits:[{tag:'시간 확인',indo:'Jam berapa sekarang? — Sudah jam 5 sore.',read:'잠 브라빠 스까랑? — 수다 잠 5 소레.',kr:'지금 몇 시예요? — 벌써 오후 5시예요.'},
+         {tag:'약속 시간',indo:'Kita ketemu jam berapa? — Jam 10 pagi ya.',read:'끼따 끄뜨무 잠 브라빠? — 잠 10 빠기 야.',kr:'우리 몇 시에 만날까요? — 오전 10시요.'}]},
+
+  {id:'e903',cat:'ebs',sub:'9강·날짜시간',
+   indo:'Tanggal berapa? — Tanggal 15 Juni.',read:'땅갈 브라빠? — 땅갈 15 쥬니.',kr:'며칠이에요? — 6월 15일이에요.',memo:'tanggal=날짜 / bulan=월 / tahun=년도',
+   sits:[{tag:'날짜 확인',indo:'Deadline-nya tanggal berapa? — Tanggal 30.',read:'데드라인냐 땅갈 브라빠? — 땅갈 30.',kr:'마감일이 며칠이에요? — 30일이에요.'},
+         {tag:'생일',indo:'Kapan ulang tahunmu? — Tanggal 5 Agustus.',read:'까빤 울랑 따훈무? — 땅갈 5 아구스뚜스.',kr:'생일이 언제예요? — 8월 5일이에요.'}]},
+
+  // ── 10강: 좋아하는 것 ───────────────────────────────
+  {id:'e1001',cat:'ebs',sub:'10강·취미·선호',
+   indo:'Kamu suka apa? — Aku suka...',read:'까무 수까 아빠? — 아꾸 수까...',kr:'뭘 좋아해요? — 저는 ...을 좋아해요.',memo:'suka=좋아하다 / tidak suka=좋아하지 않다',
+   sits:[{tag:'취미 대화',indo:'Kamu suka olahraga apa? — Aku suka badminton.',read:'까무 수까 올라라가 아빠? — 아꾸 수까 바드민똔.',kr:'무슨 운동 좋아해요? — 배드민턴 좋아해요.'},
+         {tag:'음식 선호',indo:'Apakah kamu suka makanan Indonesia? — Ya, suka sekali!',read:'아빠까 까무 수까 마까난 인도네시아? — 야, 수까 스까리!',kr:'인도네시아 음식 좋아해요? — 네, 정말 좋아해요!'}]},
+
+  {id:'e1002',cat:'ebs',sub:'10강·취미·선호',
+   indo:'Hobi kamu apa? — Hobi aku...',read:'호비 까무 아빠? — 호비 아꾸...',kr:'취미가 뭐예요? — 제 취미는...',memo:'hobi=취미',
+   sits:[{tag:'취미 소개',indo:'Hobi kamu apa? — Aku suka nonton film Korea.',read:'호비 까무 아빠? — 아꾸 수까 논똔 필름 꼬레아.',kr:'취미가 뭐예요? — 한국 영화 보는 거 좋아해요.'},
+         {tag:'주말 계획',indo:'Akhir pekan mau ngapain? — Mau olahraga.',read:'아키르 뻐깐 마우 응아빠인? — 마우 올라라가.',kr:'주말에 뭐 할 거예요? — 운동할 거예요.'}]},
+
+  // ── 11강: 할 수 있다/없다 ────────────────────────────
+  {id:'e1101',cat:'ebs',sub:'11강·능력',
+   indo:'Bisa berbahasa Indonesia? — Bisa, sedikit.',read:'비사 브르바하사 인도네시아? — 비사, 스디낏.',kr:'인도네시아어 할 수 있어요? — 네, 조금요.',memo:'bisa=할 수 있다 / tidak bisa=할 수 없다',
+   sits:[{tag:'언어 능력',indo:'Kamu bisa berbahasa Indonesia? — Bisa, masih belajar.',read:'까무 비사 브르바하사 인도네시아? — 비사, 마시 블라자르.',kr:'인도네시아어 할 수 있어요? — 네, 아직 배우는 중이에요.'},
+         {tag:'업무 능력',indo:'Kamu bisa nyetir mobil? — Tidak bisa, maaf.',read:'까무 비사 느띠르 모빌? — 띠닥 비사, 마압.',kr:'운전할 수 있어요? — 못해요, 죄송해요.'}]},
+
+  {id:'e1102',cat:'ebs',sub:'11강·능력',
+   indo:'Aku bisa berbahasa Indonesia dengan lancar.',read:'아꾸 비사 브르바하사 인도네시아 등안 란짜르.',kr:'나는 인도네시아어를 유창하게 할 수 있어.',memo:'dengan lancar=유창하게 (목표 문장!)',
+   sits:[{tag:'자기 목표',indo:'Aku mau bisa berbahasa Indonesia dengan lancar.',read:'아꾸 마우 비사 브르바하사 인도네시아 등안 란짜르.',kr:'나는 인도네시아어를 유창하게 하고 싶어.'},
+         {tag:'칭찬',indo:'Bahasa Indonesiamu bagus sekali! Sudah lancar!',read:'바하사 인도네시아무 바구스 스까리! 수다 란짜르!',kr:'인도네시아어 정말 잘하네요! 이미 유창해요!'}]},
+
+  // ── 12강: 경험·과거 ─────────────────────────────────
+  {id:'e1201',cat:'ebs',sub:'12강·경험',
+   indo:'Pernah ke Indonesia? — Sudah pernah, 2 kali.',read:'쁘르나 끄 인도네시아? — 수다 쁘르나, 2 깔리.',kr:'인도네시아에 가본 적 있어요? — 네, 2번 가봤어요.',memo:'pernah=~해본 적 있다 (경험)',
+   sits:[{tag:'여행 경험',indo:'Pernah ke Bali? — Belum pernah. Pengen banget!',read:'쁘르나 끄 발리? — 블룸 쁘르나. 쁑엔 방엣!',kr:'발리에 가봤어요? — 아직 없어요. 정말 가고 싶어요!'},
+         {tag:'음식 경험',indo:'Pernah makan durian? — Sudah. Baunya kuat!',read:'쁘르나 마깐 두리안? — 수다. 바우냐 꾸앗!',kr:'두리안 먹어본 적 있어요? — 네. 냄새가 강해요!'}]},
+
+  {id:'e1202',cat:'ebs',sub:'12강·경험',
+   indo:'Kamu pernah ke Yogyakarta? — Tentu saja!',read:'까무 쁘르나 끄 족자카르따? — 뗀뚜 사자!',kr:'족자카르타에 가봤어요? — 물론이죠!',memo:'tentu saja=물론이죠 (강한 긍정)',
+   sits:[{tag:'관광지',indo:'Pernah ke Borobudur? — Belum, mau ke sana.',read:'쁘르나 끄 보로부두르? — 블룸, 마우 끄 사나.',kr:'보로부두르 가봤어요? — 아직요, 가고 싶어요.'},
+         {tag:'경험 공유',indo:'Aku sudah pernah ke sana. Bagus banget!',read:'아꾸 수다 쁘르나 끄 사나. 바구스 방엣!',kr:'거기 가봤어요. 정말 멋있어요!'}]},
+
+  // ── 13강: 원하는 것 ─────────────────────────────────
+  {id:'e1301',cat:'ebs',sub:'13강·바람·계획',
+   indo:'Mau ke mana? — Mau ke mall.',read:'마우 끄 마나? — 마우 끄 몰.',kr:'어디 가려고요? — 몰에 가려고요.',memo:'mau=~할 것이다, 원하다 (의지·계획)',
+   sits:[{tag:'주말 계획',indo:'Mau ke mana hari ini? — Mau ke pasar.',read:'마우 끄 마나 하리 이니? — 마우 끄 빠사르.',kr:'오늘 어디 갈 거예요? — 시장에 갈 거예요.'},
+         {tag:'점심 제안',indo:'Mau makan bareng nggak? — Mau banget!',read:'마우 마깐 바렝 낙? — 마우 방엣!',kr:'같이 밥 먹을래요? — 너무 먹고 싶어요!'}]},
+
+  {id:'e1302',cat:'ebs',sub:'13강·바람·계획',
+   indo:'Bagaimana kalau...? — Ide bagus!',read:'바가이마나 깔라우...? — 이데 바구스!',kr:'...하는 거 어때요? — 좋은 생각이에요!',memo:'제안할 때 공손한 표현',
+   sits:[{tag:'제안',indo:'Bagaimana kalau makan di luar? — Ide bagus!',read:'바가이마나 깔라우 마깐 디 루아르? — 이데 바구스!',kr:'밖에서 먹는 거 어때요? — 좋은 생각이에요!'},
+         {tag:'안전 제안',indo:'Bagaimana kalau kita pakai APD dulu?',read:'바가이마나 깔라우 끼따 빠까이 APD 둘루?',kr:'먼저 APD를 착용하는 게 어떨까요?'}]},
+
+  // ── 14강: 금지·허가 ─────────────────────────────────
+  {id:'e1401',cat:'ebs',sub:'14강·금지허가',
+   indo:'Tidak boleh merokok di sini!',read:'띠닥 볼레 므로꼭 디 시니!',kr:'여기서 담배를 피우면 안 됩니다!',memo:'tidak boleh=~하면 안 된다 (금지)',
+   sits:[{tag:'금연 구역',indo:'Di sini tidak boleh merokok. Ini area kerja.',read:'디 시니 띠닥 볼레 므로꼭. 이니 아레아 끄르자.',kr:'여기서 흡연 금지예요. 이곳은 작업 구역이에요.'},
+         {tag:'출입 금지',indo:'Tidak boleh masuk tanpa izin!',read:'띠닥 볼레 마숙 딴빠 이진!',kr:'허가 없이 들어오면 안 됩니다!'}]},
+
+  {id:'e1402',cat:'ebs',sub:'14강·금지허가',
+   indo:'Boleh saya masuk? — Silakan!',read:'볼레 사야 마숙? — 실라깐!',kr:'들어가도 될까요? — 어서 오세요/그렇게 하세요!',memo:'silakan=어서 ~하세요 (허락·권유)',
+   sits:[{tag:'허가 요청',indo:'Boleh saya tanya sebentar? — Silakan, Pak.',read:'볼레 사야 따냐 스번따르? — 실라깐, 빡.',kr:'잠깐 여쭤봐도 될까요? — 어서 물어보세요.'},
+         {tag:'자리 안내',indo:'Silakan duduk! Mau minum apa?',read:'실라깐 두둑! 마우 미눔 아빠?',kr:'앉으세요! 뭐 드시겠어요?'}]},
+
+  {id:'e1403',cat:'ebs',sub:'14강·금지허가',
+   indo:'Harus / Wajib — 반드시 해야 한다',read:'하루스 / 와집',kr:'~해야 한다 / 의무이다',memo:'harus=해야 한다 / wajib=의무(더 강한 표현)',
+   sits:[{tag:'안전 의무',indo:'Harus pakai helm di area ini. Wajib!',read:'하루스 빠까이 헬름 디 아레아 이니. 와집!',kr:'이 구역에서 헬멧을 써야 합니다. 의무예요!'},
+         {tag:'규정 설명',indo:'Semua karyawan harus ikut safety training.',read:'스무아 까리아완 하루스 이꿋 세이프티 뜨레이닝.',kr:'모든 직원은 안전 교육에 참가해야 합니다.'}]},
+
+  // ── 15강: 감정·상태 ─────────────────────────────────
+  {id:'e1501',cat:'ebs',sub:'15강·감정',
+   indo:'Aku capek banget. / Aku lapar nih.',read:'아꾸 짜뻭 방엣. / 아꾸 라빠르 니.',kr:'나 엄청 피곤해. / 나 배고파.',memo:'banget=매우, 엄청 (구어 강조) / nih=~이야(친근함)',
+   sits:[{tag:'피곤할 때',indo:'Aduh, aku capek banget hari ini. Lembur terus.',read:'아두, 아꾸 짜뻭 방엣 하리 이니. 름부르 뜨루스.',kr:'아이고, 오늘 엄청 피곤해. 계속 야근이야.'},
+         {tag:'배고플 때',indo:'Aku lapar nih. Mau makan dulu ya.',read:'아꾸 라빠르 니. 마우 마깐 둘루 야.',kr:'나 배고파. 먼저 밥 먹을게.'}]},
+
+  {id:'e1502',cat:'ebs',sub:'15강·감정',
+   indo:'Senang sekali! / Sedih. / Takut.',read:'스낭 스까리! / 스디. / 따꿋.',kr:'너무 기뻐요! / 슬퍼요. / 무서워요.',memo:'감정 표현 기본 단어',
+   sits:[{tag:'기쁜 상황',indo:'Wah, senang sekali bisa ketemu kamu!',read:'와, 스낭 스까리 비사 끄뜨무 까무!',kr:'와, 만나서 너무 기뻐요!'},
+         {tag:'걱정',indo:'Aku sedikit khawatir. Semoga berhasil.',read:'아꾸 스디낏 콰와띠르. 스모가 브르하실.',kr:'조금 걱정돼요. 잘 되길 바라요.'}]},
+
+  {id:'e1503',cat:'ebs',sub:'15강·감정',
+   indo:'Aduh! — 아이고! (놀람·당황)',read:'아두!',kr:'아이고! / 어머나! (감탄사)',memo:'인도네시아 일상에서 가장 자주 쓰는 감탄사',
+   sits:[{tag:'놀랐을 때',indo:'Aduh! Sudah jam 6! Harus pulang.',read:'아두! 수다 잠 6! 하루스 뿔랑.',kr:'아이고! 벌써 6시야! 집에 가야겠어.'},
+         {tag:'당황했을 때',indo:'Aduh, aku lupa bawa dompet!',read:'아두, 아꾸 루빠 바와 돔뻿!',kr:'아이고, 지갑 가져오는 걸 잊었어!'}]},
+
+  // ── 16강: 계획·미래 ─────────────────────────────────
+  {id:'e1601',cat:'ebs',sub:'16강·계획',
+   indo:'Rencana mau ngapain? — Mau liburan ke Bali.',read:'른짜나 마우 응아빠인? — 마우 리부란 끄 발리.',kr:'계획이 뭐예요? — 발리로 여행 갈 거예요.',memo:'rencana=계획 / liburan=휴가, 여행',
+   sits:[{tag:'휴가 계획',indo:'Liburan mau ke mana? — Mau ke Bali sama keluarga.',read:'리부란 마우 끄 마나? — 마우 끄 발리 사마 끌루아르가.',kr:'휴가에 어디 가요? — 가족이랑 발리 가요.'},
+         {tag:'주말',indo:'Akhir pekan ada rencana apa? — Belum ada.',read:'아키르 뻐깐 아다 른짜나 아빠? — 블룸 아다.',kr:'주말에 무슨 계획 있어요? — 아직 없어요.'}]},
+
+  {id:'e1602',cat:'ebs',sub:'16강·계획',
+   indo:'Jangan lupa oleh-oleh ya!',read:'장안 루빠 올레올레 야!',kr:'기념품 잊지 마세요!',memo:'oleh-oleh=기념품 / jangan lupa=잊지 마세요',
+   sits:[{tag:'여행 전',indo:'Ke Indonesia jangan lupa beli oleh-oleh ya!',read:'끄 인도네시아 장안 루빠 블리 올레올레 야!',kr:'인도네시아 가면 기념품 사는 거 잊지 마요!'},
+         {tag:'귀국 후',indo:'Oleh-olehnya mana? Jangan lupa ya!',read:'올레올레냐 마나? 장안 루빠 야!',kr:'기념품 어딨어요? 잊지 말라고 했잖아요!'}]},
+
+  {id:'e1603',cat:'ebs',sub:'16강·계획',
+   indo:'Semoga berhasil! / Selamat jalan!',read:'스모가 브르하실! / 슬라맛 잘란!',kr:'잘 되길 바라요! / 잘 다녀오세요!',memo:'selamat jalan=여행자를 배웅할 때',
+   sits:[{tag:'응원',indo:'Semoga berhasil di Indonesia! Aku doain.',read:'스모가 브르하실 디 인도네시아! 아꾸 도아인.',kr:'인도네시아에서 잘 되길 바라요! 응원할게요.'},
+         {tag:'배웅',indo:'Selamat jalan! Jaga diri baik-baik ya.',read:'슬라맛 잘란! 자가 디리 바익바익 야.',kr:'잘 다녀오세요! 몸조심하세요.'}]},
+];
+
+// ══════════════════════════════════════════════════════
+// 필수 단어집 — 일상생활 명사·동사·형용사·부사
+// 카테고리: 'vocab'
+// ══════════════════════════════════════════════════════
+const VOCAB = [
+
+  // ── 신체 ─────────────────────────────────────────
+  {id:'v101',cat:'vocab',sub:'신체',
+   indo:'kepala / rambut / mata / hidung',read:'끄빨라 / 람붓 / 마따 / 히둥',kr:'머리 / 머리카락 / 눈 / 코',memo:'신체 부위 위쪽',
+   sits:[{tag:'병원에서',indo:'Kepala saya sakit. — Sudah berapa hari?',read:'끄빨라 사야 사낏. — 수다 브라빠 하리?',kr:'머리가 아파요. — 며칠째예요?'},
+         {tag:'외모 묘사',indo:'Rambutnya panjang dan matanya besar.',read:'람붓냐 빤장 단 마따냐 브사르.',kr:'머리가 길고 눈이 커요.'}]},
+
+  {id:'v102',cat:'vocab',sub:'신체',
+   indo:'telinga / mulut / gigi / leher',read:'뜰링아 / 물룻 / 기기 / 레헤르',kr:'귀 / 입 / 이(치아) / 목',memo:'신체 부위 중간',
+   sits:[{tag:'아플 때',indo:'Gigi saya sakit. Mau ke dokter gigi.',read:'기기 사야 사낏. 마우 끄 독떠르 기기.',kr:'이가 아파요. 치과에 가려고요.'},
+         {tag:'증상',indo:'Leher saya kaku sejak kemarin.',read:'레헤르 사야 까꾸 스작 끄마린.',kr:'어제부터 목이 뻣뻣해요.'}]},
+
+  {id:'v103',cat:'vocab',sub:'신체',
+   indo:'tangan / jari / kaki / perut',read:'땅안 / 자리 / 까끼 / 쁘룻',kr:'손 / 손가락 / 발·다리 / 배',memo:'신체 부위 아래쪽',
+   sits:[{tag:'다쳤을 때',indo:'Tangan saya luka kena mesin tadi.',read:'땅안 사야 루까 끄나 메신 따디.',kr:'아까 기계에 손이 다쳤어요.'},
+         {tag:'안전교육',indo:'Jaga tangan dan jari dari mesin berputar!',read:'자가 땅안 단 자리 다리 메신 브르뿌따르!',kr:'회전하는 기계로부터 손과 손가락을 조심하세요!'}]},
+
+  // ── 가족 ─────────────────────────────────────────
+  {id:'v201',cat:'vocab',sub:'가족',
+   indo:'ayah / ibu / kakak / adik',read:'아야 / 이부 / 까깍 / 아딕',kr:'아버지 / 어머니 / 형·오빠·언니·누나 / 동생',memo:'기본 가족 호칭',
+   sits:[{tag:'가족 소개',indo:'Ini foto keluarga saya. Ini ayah, ibu, dan adik.',read:'이니 포또 끌루아르가 사야. 이니 아야, 이부, 단 아딕.',kr:'이게 제 가족사진이에요. 아버지, 어머니, 그리고 동생이에요.'},
+         {tag:'안부',indo:'Keluarga di Korea sehat semua?',read:'끌루아르가 디 꼬레아 세핫 스무아?',kr:'한국 가족들 다 건강해요?'}]},
+
+  {id:'v202',cat:'vocab',sub:'가족',
+   indo:'suami / istri / anak / cucu',read:'수아미 / 이스뜨리 / 아낙 / 쭈쭈',kr:'남편 / 아내 / 자녀 / 손자녀',memo:'결혼·자녀 관련 호칭',
+   sits:[{tag:'자녀 이야기',indo:'Anak saya baru lahir bulan lalu. Perempuan.',read:'아낙 사야 바루 라히르 불란 랄루. 쁘렘뿌안.',kr:'제 아이가 지난달에 태어났어요. 딸이에요.'},
+         {tag:'가족 안부',indo:'Istri dan anak-anak sehat semua?',read:'이스뜨리 단 아낙아낙 세핫 스무아?',kr:'아내와 아이들 다 건강해요?'}]},
+
+  // ── 집·건물 ──────────────────────────────────────
+  {id:'v301',cat:'vocab',sub:'집·건물',
+   indo:'rumah / kamar / dapur / kamar mandi',read:'루마 / 까마르 / 다뿌르 / 까마르 만디',kr:'집 / 방 / 부엌 / 욕실',memo:'집 안 공간 기본 단어',
+   sits:[{tag:'방 구할 때',indo:'Ada kamar kosong? Dapur dan kamar mandi terpisah?',read:'아다 까마르 꼬송? 다뿌르 단 까마르 만디 뜨르삐사?',kr:'빈 방 있어요? 부엌이랑 욕실은 따로예요?'},
+         {tag:'집 설명',indo:'Rumah saya kecil tapi nyaman.',read:'루마 사야 끄찔 따삐 냐만.',kr:'제 집은 작지만 편안해요.'}]},
+
+  {id:'v302',cat:'vocab',sub:'집·건물',
+   indo:'pintu / jendela / tangga / lantai',read:'삔뚜 / 즌델라 / 땅가 / 란따이',kr:'문 / 창문 / 계단 / 층·바닥',memo:'건물 구조 단어',
+   sits:[{tag:'길 안내',indo:'Naik tangga ke lantai 3, pintu pertama kanan.',read:'나익 땅가 끄 란따이 3, 삔뚜 뻐르따마 까난.',kr:'계단으로 3층 올라가서, 첫 번째 문 오른쪽이에요.'},
+         {tag:'비상 상황',indo:'Jangan pakai lift! Turun lewat tangga darurat!',read:'장안 빠까이 리프트! 뚜룬 르왓 땅가 다루랏!',kr:'엘리베이터 타지 마세요! 비상계단으로 내려가세요!'}]},
+
+  {id:'v303',cat:'vocab',sub:'집·건물',
+   indo:'meja / kursi / lemari / tempat tidur',read:'메자 / 꾸르시 / 르마리 / 뗌빳 띠두르',kr:'책상·테이블 / 의자 / 옷장·장롱 / 침대',memo:'가구 기본 단어',
+   sits:[{tag:'사무실',indo:'Tolong taruh di atas meja saya.',read:'똘롱 따루 디 아따스 메자 사야.',kr:'제 책상 위에 놓아주세요.'},
+         {tag:'방 구하기',indo:'Kamarnya ada lemari dan tempat tidur?',read:'까마르냐 아다 르마리 단 뗌빳 띠두르?',kr:'방에 옷장이랑 침대 있어요?'}]},
+
+  // ── 음식·식재료 ──────────────────────────────────
+  {id:'v401',cat:'vocab',sub:'음식',
+   indo:'nasi / mie / roti / telur',read:'나시 / 미에 / 로띠 / 뗄루르',kr:'밥 / 면 / 빵 / 달걀',memo:'주식 재료',
+   sits:[{tag:'아침식사',indo:'Sarapan mau makan apa? — Roti sama telur goreng.',read:'사라빤 마우 마깐 아빠? — 로띠 사마 뗄루르 고렝.',kr:'아침에 뭐 먹을 거예요? — 빵이랑 달걀 프라이요.'},
+         {tag:'주문',indo:'Minta nasi goreng dengan telur di atas.',read:'민따 나시 고렝 등안 뗄루르 디 아따스.',kr:'달걀 올린 나시고렝 주세요.'}]},
+
+  {id:'v402',cat:'vocab',sub:'음식',
+   indo:'ayam / daging / ikan / sayur',read:'아얌 / 다깅 / 이깐 / 사유르',kr:'닭고기 / 고기 / 생선 / 채소',memo:'식재료 기본',
+   sits:[{tag:'주문',indo:'Minta ayam bakar satu. Tidak pakai babi ya.',read:'민따 아얌 바까르 사뚜. 띠닥 빠까이 바비 야.',kr:'닭구이 하나 주세요. 돼지고기는 안 넣어주세요.'},
+         {tag:'식재료 구매',indo:'Minta daging sapi setengah kilo.',read:'민따 다깅 사삐 스뜽아 낄로.',kr:'소고기 500그램 주세요.'}]},
+
+  {id:'v403',cat:'vocab',sub:'음식',
+   indo:'garam / gula / minyak / saus',read:'가람 / 굴라 / 미냑 / 사우스',kr:'소금 / 설탕 / 기름 / 소스',memo:'조미료·양념',
+   sits:[{tag:'요리할 때',indo:'Tambah garam sedikit. Kurang asin.',read:'땀바 가람 스디낏. 꾸랑 아신.',kr:'소금 조금 더 넣어요. 좀 싱거워요.'},
+         {tag:'주문 조절',indo:'Jangan pakai saus pedas ya. Aku tidak kuat.',read:'장안 빠까이 사우스 뻬다스 야. 아꾸 띠닥 꾸앗.',kr:'매운 소스는 넣지 마세요. 저 못 먹어요.'}]},
+
+  {id:'v404',cat:'vocab',sub:'음식',
+   indo:'air / kopi / teh / jus',read:'아이르 / 꼬삐 / 떼 / 쥬스',kr:'물 / 커피 / 차 / 주스',memo:'음료 기본',
+   sits:[{tag:'음료 주문',indo:'Minta kopi hitam satu, tanpa gula.',read:'민따 꼬삐 히땀 사뚜, 딴빠 굴라.',kr:'블랙커피 하나요, 설탕 없이요.'},
+         {tag:'더울 때',indo:'Panas banget! Minta air dingin ya.',read:'빠나스 방엣! 민따 아이르 딩인 야.',kr:'너무 더워요! 차가운 물 주세요.'}]},
+
+  // ── 교통·이동 ─────────────────────────────────────
+  {id:'v501',cat:'vocab',sub:'교통',
+   indo:'mobil / motor / bus / kereta',read:'모빌 / 모또르 / 부스 / 끄레따',kr:'자동차 / 오토바이 / 버스 / 기차',memo:'교통수단 기본',
+   sits:[{tag:'이동 방법',indo:'Ke kantor naik apa? — Biasanya naik motor.',read:'끄 깐또르 나익 아빠? — 비아사냐 나익 모또르.',kr:'회사에 뭐 타고 가요? — 보통 오토바이 타요.'},
+         {tag:'교통 상황',indo:'Bus tadi penuh banget. Banyak orang.',read:'부스 따디 쁘누 방엣. 바냑 오랑.',kr:'아까 버스 엄청 꽉 찼어요. 사람이 많았어요.'}]},
+
+  {id:'v502',cat:'vocab',sub:'교통',
+   indo:'jalan / persimpangan / lampu merah / parkir',read:'잘란 / 쁘르심빵안 / 람뿌 메라 / 빠르끼르',kr:'길·도로 / 교차로 / 신호등 / 주차',memo:'도로·주차 관련',
+   sits:[{tag:'길 안내',indo:'Di persimpangan belok kiri, terus lurus.',read:'디 쁘르심빵안 블록 끼리, 뜨루스 루루스.',kr:'교차로에서 왼쪽으로 돌아서, 계속 직진해요.'},
+         {tag:'주차',indo:'Parkir di mana? — Ada di bawah gedung.',read:'빠르끼르 디 마나? — 아다 디 바와 그둥.',kr:'주차 어디에 해요? — 건물 지하에 있어요.'}]},
+
+  {id:'v503',cat:'vocab',sub:'교통',
+   indo:'bandara / pelabuhan / stasiun / terminal',read:'반다라 / 뻘라부한 / 스따시운 / 뜨르미날',kr:'공항 / 항구 / 기차역 / 버스터미널',memo:'대중교통 거점',
+   sits:[{tag:'출장',indo:'Besok harus ke bandara jam 6 pagi.',read:'베속 하루스 끄 반다라 잠 6 빠기.',kr:'내일 오전 6시에 공항에 가야 해요.'},
+         {tag:'이동',indo:'Dari terminal naik bus berapa menuju kota?',read:'다리 뜨르미날 나익 부스 브라빠 므누주 꼬따?',kr:'터미널에서 시내로 가는 버스가 몇 번이에요?'}]},
+
+  // ── 날씨·자연 ─────────────────────────────────────
+  {id:'v601',cat:'vocab',sub:'날씨',
+   indo:'panas / dingin / hujan / angin',read:'빠나스 / 딩인 / 후잔 / 앙인',kr:'덥다 / 춥다·차갑다 / 비 / 바람',memo:'날씨 기본 4가지',
+   sits:[{tag:'날씨 대화',indo:'Panas banget ya! Kapan musim hujan mulai?',read:'빠나스 방엣 야! 까빤 무심 후잔 물라이?',kr:'너무 덥죠! 우기가 언제 시작해요?'},
+         {tag:'안전 주의',indo:'Angin kencang hari ini. Hati-hati di luar.',read:'앙인 껀짱 하리 이니. 하띠하띠 디 루아르.',kr:'오늘 바람이 강해요. 밖에서 조심해요.'}]},
+
+  {id:'v602',cat:'vocab',sub:'날씨',
+   indo:'matahari / awan / petir / banjir',read:'마따하리 / 아완 / 쁘띠르 / 반지르',kr:'태양 / 구름 / 번개·천둥 / 홍수',memo:'날씨 현상',
+   sits:[{tag:'날씨 경보',indo:'Ada petir! Jangan di luar dulu.',read:'아다 쁘띠르! 장안 디 루아르 둘루.',kr:'번개가 쳐요! 잠깐 밖에 나가지 마세요.'},
+         {tag:'우기',indo:'Musim hujan, banjir di mana-mana.',read:'무심 후잔, 반지르 디 마나마나.',kr:'우기라 여기저기 홍수예요.'}]},
+
+  // ── 색깔 ─────────────────────────────────────────
+  {id:'v701',cat:'vocab',sub:'색깔',
+   indo:'merah / biru / hijau / kuning',read:'메라 / 비루 / 히자우 / 꾸닝',kr:'빨간색 / 파란색 / 초록색 / 노란색',memo:'기본 색깔',
+   sits:[{tag:'안전색',indo:'Helm merah untuk supervisor, helm kuning untuk karyawan.',read:'헬름 메라 운뚝 수뻐르바이저, 헬름 꾸닝 운뚝 까리아완.',kr:'빨간 헬멧은 감독자용, 노란 헬멧은 직원용이에요.'},
+         {tag:'쇼핑',indo:'Ada warna biru? Yang ini terlalu mencolok.',read:'아다 와르나 비루? 양 이니 뜨를랄루 믄쫄록.',kr:'파란색 있어요? 이건 너무 튀어요.'}]},
+
+  {id:'v702',cat:'vocab',sub:'색깔',
+   indo:'putih / hitam / abu-abu / cokelat',read:'뿌띠 / 히땀 / 아부아부 / 쪼끌랏',kr:'흰색 / 검정색 / 회색 / 갈색',memo:'무채색 계열',
+   sits:[{tag:'옷 구매',indo:'Minta yang warna hitam. Ukuran L.',read:'민따 양 와르나 히땀. 우꾸란 엘.',kr:'검정색으로 주세요. L 사이즈요.'},
+         {tag:'업무',indo:'Seragam kerja warna abu-abu.',read:'스라감 끄르자 와르나 아부아부.',kr:'작업복 색깔은 회색이에요.'}]},
+
+  // ── 숫자·수량 ─────────────────────────────────────
+  {id:'v801',cat:'vocab',sub:'수량',
+   indo:'satu / dua / tiga / empat / lima',read:'사뚜 / 두아 / 띠가 / 음빳 / 리마',kr:'1 / 2 / 3 / 4 / 5',memo:'기수 1~5',
+   sits:[{tag:'주문',indo:'Minta nasi goreng dua, mie goreng satu.',read:'민따 나시 고렝 두아, 미에 고렝 사뚜.',kr:'나시고렝 두 개, 미고렝 한 개 주세요.'},
+         {tag:'인원 확인',indo:'Berapa orang? — Ada lima orang.',read:'브라빠 오랑? — 아다 리마 오랑.',kr:'몇 명이에요? — 다섯 명이에요.'}]},
+
+  {id:'v802',cat:'vocab',sub:'수량',
+   indo:'enam / tujuh / delapan / sembilan / sepuluh',read:'으남 / 뚜쥬 / 들라빤 / 슴빌란 / 스뿔루',kr:'6 / 7 / 8 / 9 / 10',memo:'기수 6~10',
+   sits:[{tag:'시간',indo:'Rapat jam sembilan pagi di ruang meeting.',read:'라빳 잠 슴빌란 빠기 디 루앙 미팅.',kr:'미팅룸에서 오전 9시에 회의예요.'},
+         {tag:'수량',indo:'Butuh sepuluh helm lagi untuk tim baru.',read:'부뚜 스뿔루 헬름 라기 운뚝 띰 바루.',kr:'새 팀을 위해 헬멧이 10개 더 필요해요.'}]},
+
+  {id:'v803',cat:'vocab',sub:'수량',
+   indo:'banyak / sedikit / cukup / kurang',read:'바냑 / 스디낏 / 쭈꿉 / 꾸랑',kr:'많다 / 적다 / 충분하다 / 부족하다',memo:'수량 형용사',
+   sits:[{tag:'재고 확인',indo:'APD-nya cukup? — Kurang, harus tambah.',read:'APD냐 쭈꿉? — 꾸랑, 하루스 땀바.',kr:'APD 충분해요? — 부족해요, 추가해야 해요.'},
+         {tag:'음식',indo:'Nasinya sedikit. Minta tambah lagi.',read:'나시냐 스디낏. 민따 땀바 라기.',kr:'밥이 조금이에요. 더 주세요.'}]},
+
+  // ── 동사 (기본) ──────────────────────────────────
+  {id:'v901',cat:'vocab',sub:'기본동사',
+   indo:'pergi / datang / pulang / tinggal',read:'뻐르기 / 다땅 / 뿔랑 / 띵갈',kr:'가다 / 오다 / 돌아가다·귀가하다 / 살다·머물다',memo:'이동 동사 4가지',
+   sits:[{tag:'퇴근',indo:'Sudah jam 6. Aku mau pulang dulu ya.',read:'수다 잠 6. 아꾸 마우 뿔랑 둘루 야.',kr:'벌써 6시네요. 먼저 퇴근할게요.'},
+         {tag:'거주지',indo:'Kamu tinggal di mana? — Aku tinggal di Cilegon.',read:'까무 띵갈 디 마나? — 아꾸 띵갈 디 찔레곤.',kr:'어디 살아요? — 찔레곤에 살아요.'}]},
+
+  {id:'v902',cat:'vocab',sub:'기본동사',
+   indo:'makan / minum / tidur / bangun',read:'마깐 / 미눔 / 띠두르 / 방운',kr:'먹다 / 마시다 / 자다 / 일어나다',memo:'일상 활동 동사',
+   sits:[{tag:'하루 일과',indo:'Bangun jam 6, makan pagi, terus berangkat kerja.',read:'방운 잠 6, 마깐 빠기, 뜨루스 브랑깟 끄르자.',kr:'6시에 일어나, 아침 먹고, 출근해요.'},
+         {tag:'야근 후',indo:'Pulang larut, langsung tidur tanpa makan malam.',read:'뿔랑 라룻, 랑숭 띠두르 딴빠 마깐 말람.',kr:'늦게 귀가해서, 저녁도 안 먹고 바로 잤어요.'}]},
+
+  {id:'v903',cat:'vocab',sub:'기본동사',
+   indo:'kerja / belajar / beli / jual',read:'끄르자 / 블라자르 / 블리 / 쥬알',kr:'일하다 / 공부하다 / 사다 / 팔다',memo:'활동 동사',
+   sits:[{tag:'일상',indo:'Siang kerja, malam belajar bahasa Indonesia.',read:'시앙 끄르자, 말람 블라자르 바하사 인도네시아.',kr:'낮에는 일하고, 밤에는 인도네시아어 공부해요.'},
+         {tag:'시장',indo:'Di pasar ini jual apa? — Jual buah-buahan.',read:'디 빠사르 이니 쥬알 아빠? — 쥬알 부아부아한.',kr:'이 시장에서 뭐 팔아요? — 과일을 팔아요.'}]},
+
+  {id:'v904',cat:'vocab',sub:'기본동사',
+   indo:'bicara / dengar / lihat / tanya',read:'비짜라 / 든가르 / 리핫 / 따냐',kr:'말하다 / 듣다 / 보다 / 묻다',memo:'의사소통 동사',
+   sits:[{tag:'소통',indo:'Bisa bicara pelan-pelan? Saya kurang dengar.',read:'비사 비짜라 쁠란쁠란? 사야 꾸랑 든가르.',kr:'천천히 말해줄 수 있어요? 잘 안 들려요.'},
+         {tag:'질문',indo:'Boleh tanya sebentar? — Silakan.',read:'볼레 따냐 스번따르? — 실라깐.',kr:'잠깐 여쭤봐도 될까요? — 어서요.'}]},
+
+  {id:'v905',cat:'vocab',sub:'기본동사',
+   indo:'kasih / ambil / bawa / taruh',read:'까시 / 암빌 / 바와 / 따루',kr:'주다 / 가져가다·꺼내다 / 가져오다 / 놓다',memo:'물건 관련 동사',
+   sits:[{tag:'업무',indo:'Tolong kasih dokumen ini ke Bu Sari.',read:'똘롱 까시 도꾸멘 이니 끄 부 사리.',kr:'이 서류를 사리 선생님께 드려주세요.'},
+         {tag:'정리',indo:'Taruh di sini dulu. Nanti aku ambil.',read:'따루 디 시니 둘루. 난띠 아꾸 암빌.',kr:'일단 여기 놓아주세요. 나중에 제가 가져갈게요.'}]},
+
+  // ── 형용사 (기본) ─────────────────────────────────
+  {id:'v1001',cat:'vocab',sub:'기본형용사',
+   indo:'besar / kecil / panjang / pendek',read:'브사르 / 끄찔 / 빤장 / 뻔덱',kr:'크다 / 작다 / 길다 / 짧다',memo:'크기·길이 형용사',
+   sits:[{tag:'크기 확인',indo:'Ukurannya besar atau kecil? — Sedang.',read:'우꾸란냐 브사르 아따우 끄찔? — 스당.',kr:'크기가 커요 아니면 작아요? — 중간이에요.'},
+         {tag:'경로',indo:'Jalur evakuasi yang panjang atau pendek?',read:'잘루르 에바꾸아시 양 빤장 아따우 뻔덱?',kr:'대피로가 긴 거예요, 짧은 거예요?'}]},
+
+  {id:'v1002',cat:'vocab',sub:'기본형용사',
+   indo:'bagus / jelek / baru / lama',read:'바구스 / 즐렉 / 바루 / 라마',kr:'좋다·훌륭하다 / 나쁘다·못생기다 / 새것이다 / 오래됐다',memo:'상태 형용사',
+   sits:[{tag:'장비 상태',indo:'Mesin ini masih bagus atau sudah lama?',read:'메신 이니 마시 바구스 아따우 수다 라마?',kr:'이 기계 아직 좋아요, 아니면 오래됐어요?'},
+         {tag:'칭찬',indo:'Kerjamu bagus sekali! Terima kasih.',read:'끄르자무 바구스 스까리! 뜨리마 까시.',kr:'일을 정말 잘하셨어요! 감사합니다.'}]},
+
+  {id:'v1003',cat:'vocab',sub:'기본형용사',
+   indo:'cepat / lambat / keras / lembut',read:'쩨빳 / 람밧 / 께라스 / 름붓',kr:'빠르다 / 느리다 / 딱딱하다·강하다 / 부드럽다',memo:'속도·질감 형용사',
+   sits:[{tag:'작업 속도',indo:'Tolong lebih cepat. Deadlinenya mepet.',read:'똘롱 르비 쩨빳. 데드라인냐 므뻿.',kr:'좀 더 빨리 해주세요. 마감이 촉박해요.'},
+         {tag:'안전',indo:'Jangan terlalu keras memukul. Hati-hati.',read:'장안 뜨를랄루 께라스 므무꿀. 하띠하띠.',kr:'너무 세게 치지 마세요. 조심해요.'}]},
+
+  {id:'v1004',cat:'vocab',sub:'기본형용사',
+   indo:'mahal / murah / berat / ringan',read:'마할 / 무라 / 브랏 / 링안',kr:'비싸다 / 싸다 / 무겁다 / 가볍다',memo:'가격·무게 형용사',
+   sits:[{tag:'쇼핑',indo:'Ini mahal banget. Ada yang lebih murah?',read:'이니 마할 방엣. 아다 양 르비 무라?',kr:'이거 너무 비싸요. 더 싼 게 있어요?'},
+         {tag:'장비',indo:'Alat baru ini lebih ringan dari yang lama.',read:'알랏 바루 이니 르비 링안 다리 양 라마.',kr:'새 장비가 예전 것보다 더 가벼워요.'}]},
+
+  // ── 부사 (기본) ──────────────────────────────────
+  {id:'v1101',cat:'vocab',sub:'기본부사',
+   indo:'sangat / sekali / agak / terlalu',read:'상앗 / 스까리 / 아각 / 뜨를랄루',kr:'매우 / 정말 (뒤에 위치) / 좀·약간 / 너무',memo:'강조 부사',
+   sits:[{tag:'강조',indo:'Panas sangat hari ini! Atau bisa bilang panas sekali.',read:'빠나스 상앗 하리 이니! 아따우 비사 빌랑 빠나스 스까리.',kr:'오늘 정말 더워요! 또는 panas sekali라고도 해요.'},
+         {tag:'조절',indo:'Agak dingin di dalam. Bisa matikan AC?',read:'아각 딩인 디 달람. 비사 마띠깐 아쎄?',kr:'안이 좀 추워요. 에어컨 꺼줄 수 있어요?'}]},
+
+  {id:'v1102',cat:'vocab',sub:'기본부사',
+   indo:'sudah / belum / masih / lagi',read:'수다 / 블룸 / 마시 / 라기',kr:'이미·벌써 / 아직 안 / 아직도·여전히 / 다시·또',memo:'시제 부사 — 회화 핵심',
+   sits:[{tag:'진행 확인',indo:'Sudah makan? — Belum. Masih kerja.',read:'수다 마깐? — 블룸. 마시 끄르자.',kr:'밥 먹었어요? — 아직요. 아직 일하고 있어요.'},
+         {tag:'반복',indo:'Bisa ulangi lagi? Belum paham.',read:'비사 울랑이 라기? 블룸 빠함.',kr:'다시 한 번 해줄 수 있어요? 아직 이해 못 했어요.'}]},
+
+  {id:'v1103',cat:'vocab',sub:'기본부사',
+   indo:'segera / langsung / dulu / nanti',read:'스그라 / 랑숭 / 둘루 / 난띠',kr:'즉시 / 바로·곧장 / 먼저·우선 / 나중에',memo:'순서·긴급도 부사',
+   sits:[{tag:'긴급 상황',indo:'Ada masalah! Segera lapor ke atasan!',read:'아다 마살라! 스그라 라뽀르 끄 아따산!',kr:'문제가 있어요! 즉시 상사에게 보고하세요!'},
+         {tag:'순서',indo:'Dulu cek APD, baru masuk ke area.',read:'둘루 쩩 APD, 바루 마숙 끄 아레아.',kr:'APD 먼저 확인하고, 그 다음에 구역에 들어가세요.'}]},
+
+  // ── 장소 ─────────────────────────────────────────
+  {id:'v1201',cat:'vocab',sub:'장소',
+   indo:'pasar / supermarket / apotek / bank',read:'빠사르 / 수뻐르마르껫 / 아뽀뗵 / 방크',kr:'시장 / 슈퍼마켓 / 약국 / 은행',memo:'생활 편의시설',
+   sits:[{tag:'위치 묻기',indo:'Apotek terdekat di mana? Butuh obat.',read:'아뽀뗵 뜨르드깟 디 마나? 부뚜 오밧.',kr:'가장 가까운 약국이 어디예요? 약이 필요해요.'},
+         {tag:'은행',indo:'Bank buka jam berapa? — Jam 8 sampai jam 3.',read:'방크 부까 잠 브라빠? — 잠 8 삼빠이 잠 3.',kr:'은행 몇 시에 열어요? — 8시부터 3시까지요.'}]},
+
+  {id:'v1202',cat:'vocab',sub:'장소',
+   indo:'rumah sakit / klinik / kantor polisi / pemadam',read:'루마 사낏 / 클리닉 / 깐또르 뽈리시 / 쁘마담',kr:'병원 / 의원 / 경찰서 / 소방서',memo:'긴급 시설',
+   sits:[{tag:'긴급',indo:'Ada kecelakaan! Panggil ambulans dan hubungi pemadam!',read:'아다 끄쩰라까안! 빵길 암불란스 단 후붕이 쁘마담!',kr:'사고 났어요! 구급차 부르고 소방서에 연락해요!'},
+         {tag:'안내',indo:'Klinik ada di lantai 1, dekat kantin.',read:'클리닉 아다 디 란따이 1, 드깟 깐띤.',kr:'의무실은 1층, 구내식당 근처에 있어요.'}]},
+
+  // ── 직업·직장 ─────────────────────────────────────
+  {id:'v1301',cat:'vocab',sub:'직업',
+   indo:'dokter / perawat / guru / insinyur',read:'독떠르 / 쁘라왓 / 구루 / 인시누르',kr:'의사 / 간호사 / 선생님 / 엔지니어',memo:'전문직 명사',
+   sits:[{tag:'소개',indo:'Dia insinyur dari Korea. Kerja di POSCO.',read:'디아 인시누르 다리 꼬레아. 끄르자 디 포스꼬.',kr:'그분은 한국에서 온 엔지니어예요. 포스코에서 일해요.'},
+         {tag:'필요',indo:'Butuh dokter! Ada karyawan pingsan.',read:'부뚜 독떠르! 아다 까리아완 삥산.',kr:'의사가 필요해요! 직원이 기절했어요.'}]},
+
+  {id:'v1302',cat:'vocab',sub:'직업',
+   indo:'manajer / supervisor / karyawan / satpam',read:'마나제르 / 수뻐르바이저 / 까리아완 / 삿빰',kr:'매니저 / 감독 / 직원 / 경비원',memo:'회사 직급·직책',
+   sits:[{tag:'보고',indo:'Supervisor sedang di mana? Ada yang harus dilaporkan.',read:'수뻐르바이저 스당 디 마나? 아다 양 하루스 딜라뽀르깐.',kr:'감독자 지금 어디 있어요? 보고할 게 있어요.'},
+         {tag:'확인',indo:'Minta tolong tanyakan ke satpam di pintu masuk.',read:'민따 똘롱 따냐깐 끄 삿빰 디 삔뚜 마숙.',kr:'입구 경비원한테 물어봐 주세요.'}]},
+
+  // ── 시간 표현 ─────────────────────────────────────
+  {id:'v1401',cat:'vocab',sub:'시간',
+   indo:'pagi / siang / sore / malam / tengah malam',read:'빠기 / 시앙 / 소레 / 말람 / 뜽아 말람',kr:'아침 / 낮 / 오후 / 저녁·밤 / 한밤중',memo:'하루 시간대',
+   sits:[{tag:'일정',indo:'Meeting pagi jam 8, laporan sore jam 4.',read:'미팅 빠기 잠 8, 라뽀란 소레 잠 4.',kr:'오전 8시 미팅, 오후 4시 보고예요.'},
+         {tag:'야근',indo:'Kemarin kerja sampai tengah malam.',read:'끄마린 끄르자 삼빠이 뜽아 말람.',kr:'어제 한밤중까지 일했어요.'}]},
+
+  {id:'v1402',cat:'vocab',sub:'시간',
+   indo:'minggu / bulan / tahun / hari libur',read:'밍구 / 불란 / 따훈 / 하리 리부르',kr:'주 / 달·월 / 해·년 / 공휴일',memo:'기간·날짜 단위',
+   sits:[{tag:'일정',indo:'Kontraknya berapa tahun? — Dua tahun.',read:'꼰뜨락냐 브라빠 따훈? — 두아 따훈.',kr:'계약이 몇 년이에요? — 2년이에요.'},
+         {tag:'휴일',indo:'Besok hari libur nasional. Tidak masuk kerja.',read:'베속 하리 리부르 나시오날. 띠닥 마숙 끄르자.',kr:'내일 국경일이에요. 출근 안 해요.'}]},
+];
+
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let S = {
+  custom:[],
+  todayIds:[], todayDone:[], todayDate:'',
+  streak:0, lastStudy:'',
+  bookmarks:[],
+};
+
+const KEY = 'bahasa_app_v2';
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY)||'{}');
+    Object.assign(S,d);
+  }catch(e){}
+}
+
+function allWords(){ return [...BUILT,...SUPPLEMENT,...EBS,...VOCAB,...S.custom]; }
+
+/* ══════════════════════════════════════════════════
+   TODAY 10
+══════════════════════════════════════════════════ */
+function todayKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+
+function pickToday(){
+  const today=todayKey();
+  if(S.todayDate===today && S.todayIds.length>=10) return;
+
+  const pool=allWords();
+  const cats={basic:[],safety:[],daily:[],supplement:[],ebs:[],vocab:[],custom:[]};
+  pool.forEach(w=>{ if(cats[w.cat]) cats[w.cat].push(w.id); });
+  const shuf=a=>{ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  Object.values(cats).forEach(shuf);
+
+  const picks=[];
+  // Aim: 3 basic, 3 safety, 3 daily, 1 custom (fallback to others)
+  [['basic',1],['safety',1],['daily',1],['supplement',1],['ebs',2],['vocab',2],['custom',1]].forEach(([c,n])=>{
+    const arr=cats[c]; for(let i=0;i<n&&arr.length;i++) picks.push(arr.shift());
+  });
+  // fill to 10
+  const rem=[...cats.basic,...cats.safety,...cats.daily,...cats.custom];
+  while(picks.length<10 && rem.length) picks.push(rem.shift());
+
+  S.todayIds=picks.slice(0,10); S.todayDone=[]; S.todayDate=today;
+  save();
+}
+
+/* ══════════════════════════════════════════════════
+   STREAK
+══════════════════════════════════════════════════ */
+function updateStreak(){
+  const today=todayKey();
+  if(S.lastStudy===today) return;
+  const yd=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;})();
+  if(S.lastStudy===yd) S.streak=(S.streak||0)+1;
+  else if(S.lastStudy!==today) S.streak=1;
+  S.lastStudy=today; save();
+}
+
+/* ══════════════════════════════════════════════════
+   GREETING
+══════════════════════════════════════════════════ */
+function greet(){
+  const h=new Date().getHours();
+  if(h<6)  return '좋은 새벽이에요 🌙';
+  if(h<10) return '좋은 아침이에요! 🌅';
+  if(h<14) return '좋은 오전이에요 ☀️';
+  if(h<18) return '좋은 오후예요 🌤️';
+  if(h<21) return '좋은 저녁이에요 🌆';
+  return '좋은 밤이에요 🌙';
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER: HOME
+══════════════════════════════════════════════════ */
+function renderHome(){
+  document.getElementById('greet-txt').textContent=greet();
+  pickToday();
+  const done=S.todayDone.length, total=S.todayIds.length||10;
+
+  // ring
+  const circ=188.5, off=circ-(circ*done/total);
+  document.getElementById('ring-fill').setAttribute('stroke-dashoffset',off);
+  document.getElementById('ring-num').textContent=done;
+  document.getElementById('ring-val').textContent=done===0?'시작해 볼까요?':done===total?'✅ 오늘 완료!':done+'문장 학습 완료';
+  document.getElementById('ring-sub').textContent=done===total?'Luar biasa! 대단해요 🎉':(total-done)+'문장 남았어요';
+  document.getElementById('top-badge').textContent=`오늘 ${done}/${total}`;
+
+  // streak
+  document.getElementById('streak-num').textContent=S.streak||0;
+  document.getElementById('streak-desc').textContent=
+    (S.streak||0)>1?`${S.streak}일 연속 학습 중! 훌륭해요 💪`:'오늘 학습을 시작해 보세요!';
+
+  // preview
+  const scroll=document.getElementById('preview-scroll');
+  scroll.innerHTML='';
+  const words=allWords();
+  S.todayIds.forEach(id=>{
+    const w=words.find(x=>x.id===id); if(!w) return;
+    const done2=S.todayDone.includes(id);
+    const clabel={basic:'기초회화',safety:'안전수칙',daily:'일상생활',supplement:'보충자료',ebs:'EBS교재',vocab:'단어집',custom:'내가 추가'}[w.cat]||'';
+    const el=document.createElement('div');
+    el.className=`prev-card c-${w.cat}`;
+    el.innerHTML=`<div class="pc-cat">${clabel}</div>
+      <div class="pc-indo">${w.indo}</div>
+      <div class="pc-read">${w.read||''}</div>
+      <div class="pc-kr">${w.kr}</div>
+      ${done2?'<div class="pc-chk">✅</div>':''}`;
+    el.onclick=()=>openModal(w);
+    scroll.appendChild(el);
+  });
+
+  // counts
+  const all=allWords();
+  ['basic','safety','daily','supplement','ebs','vocab','custom'].forEach(c=>{
+    document.getElementById('cnt-'+c).textContent=all.filter(x=>x.cat===c).length;
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER: TODAY
+══════════════════════════════════════════════════ */
+function renderToday(){
+  pickToday();
+  const d=new Date();
+  const days=['일','월','화','수','목','금','토'];
+  document.getElementById('today-date').textContent=
+    `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+
+  const done=S.todayDone.length, total=S.todayIds.length||10;
+  document.getElementById('prog-fill').style.width=(done/total*100)+'%';
+  document.getElementById('done-banner').classList.toggle('show',done===total);
+
+  const list=document.getElementById('tl-list'); list.innerHTML='';
+  const words=allWords();
+  const icons={basic:'💼',safety:'🦺',daily:'🌴',supplement:'📖',ebs:'📺',vocab:'📝',custom:'✏️'};
+
+  S.todayIds.forEach((id,i)=>{
+    const w=words.find(x=>x.id===id); if(!w) return;
+    const isDone=S.todayDone.includes(id);
+    const sit=w.sits&&w.sits[0];
+    const el=document.createElement('div');
+    el.className='tl-item'+(isDone?' done':'');
+    el.innerHTML=`<div class="tl-num">${isDone?'✓':(i+1)}</div>
+      <div class="tl-body">
+        <div class="tl-top-row">
+          <div class="tl-indo">${w.indo}</div>
+          <button class="speak-sm" onclick="event.stopPropagation();speakIndo('${escQ(w.indo)}')">🔊</button>
+        </div>
+        <div class="tl-read">${w.read||''}</div>
+        <div class="tl-kr">${w.kr}</div>
+        ${sit?`<div class="tl-sit">${icons[w.cat]||''} ${w.sub?'['+w.sub+'] ':''}${sit.indo}</div>`:''}
+      </div>
+      <div class="tl-chk">${isDone?'✅':'⬜'}</div>`;
+    el.onclick=()=>{
+      if(!isDone){ S.todayDone.push(id); updateStreak(); save(); }
+      _curModal=w; openModal(w);
+    };
+    list.appendChild(el);
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER: LESSON LIST
+══════════════════════════════════════════════════ */
+let _filter='all';
+function setFilter(f,el){
+  _filter=f;
+  document.querySelectorAll('.fpill').forEach(p=>p.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderLesson();
+}
+function goTabFilter(cat){
+  goTab('lesson');
+  const el=document.querySelector(`.fpill[data-f="${cat}"]`);
+  setFilter(cat,el);
+}
+
+function renderLesson(){
+  const list=document.getElementById('llist'); list.innerHTML='';
+  let words=allWords();
+  if(_filter==='bm') words=words.filter(w=>S.bookmarks.includes(w.id));
+  else if(_filter!=='all') words=words.filter(w=>w.cat===_filter);
+
+  if(!words.length){
+    list.innerHTML=`<div class="empty"><div class="eico">${_filter==='bm'?'⭐':'📭'}</div>
+      <div class="etxt">${_filter==='bm'?'즐겨찾기한 단어가 없어요.<br>모달에서 ☆를 눌러 추가해보세요!':'단어가 없어요.<br>추가 탭에서 직접 추가해 보세요!'}</div></div>`;
+    return;
+  }
+
+  const catLbl={basic:'기초회화',safety:'안전수칙',daily:'일상생활',supplement:'보충자료',ebs:'EBS교재',vocab:'단어집',custom:'내가 추가'};
+  const badgeCls={basic:'bb',safety:'bs',daily:'bd',supplement:'bsp',ebs:'bebs',vocab:'bvoc',custom:'bc'};
+
+  words.forEach(w=>{
+    const card=document.createElement('div');
+    card.className='lcard'+(w.cat==='vocab'?' vocab-card':'');
+    const exHtml=(w.sits||[]).map(s=>`
+      <div style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:3px">
+          <div class="ex-tag">[${s.tag}]</div>
+          <button class="speak-sm" onclick="event.stopPropagation();speakIndo('${escQ(s.indo)}')">🔊</button>
+        </div>
+        <div class="ex-indo">${s.indo}</div>
+        ${s.read?`<div class="ex-read">${s.read}</div>`:''}
+        <div class="ex-kr">${s.kr}</div>
+      </div>`).join('<div class="ex-sep"></div>');
+
+    card.innerHTML=`
+      <div class="lcard-bar bar-${w.cat}"></div>
+      <div class="lcard-inner">
+        <div class="lcard-top">
+          <div class="lc-indo">${w.indo}</div>
+          <div class="lc-badge ${badgeCls[w.cat]}">${catLbl[w.cat]||''}${w.sub?' · '+w.sub:''}</div>
+        </div>
+        <div class="lc-speak-row">
+          <div class="lc-read">${w.read?'발음: '+w.read:''}</div>
+          <button class="speak-sm" onclick="event.stopPropagation();speakIndo('${escQ(w.indo)}')">🔊 듣기</button>
+        </div>
+        <div class="lc-kr">뜻: ${w.kr}</div>
+        <div class="lc-foot">
+          <button class="lc-exbtn" onclick="toggleEx(event,'${w.id}')">📖 예문 보기 <span>▾</span></button>
+          ${w.memo?`<span class="lc-memo">💡 ${w.memo}</span>`:''}
+        </div>
+        <div class="lc-ex" id="lex-${w.id}">${exHtml||'<span style="color:var(--txt3);font-size:12px">예문 없음</span>'}</div>
+      </div>`;
+    card.querySelector('.lcard-inner').addEventListener('click',e=>{
+      if(!e.target.closest('.lc-exbtn')) openModal(w);
+    });
+    list.appendChild(card);
+  });
+}
+
+function toggleEx(e,id){
+  e.stopPropagation();
+  const el=document.getElementById('lex-'+id);
+  const open=el.classList.toggle('open');
+  const btn=e.currentTarget;
+  btn.innerHTML=open?'📖 예문 접기 <span>▴</span>':'📖 예문 보기 <span>▾</span>';
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER: ADD + MY WORDS
+══════════════════════════════════════════════════ */
+function renderMyWords(){
+  const list=document.getElementById('mw-list');
+  const customs=S.custom;
+  document.getElementById('mw-cnt').textContent=customs.length+'개';
+  if(!customs.length){
+    list.innerHTML=`<div class="empty"><div class="eico">📝</div><div class="etxt">아직 추가한 단어가 없어요</div></div>`;
+    return;
+  }
+  list.innerHTML='';
+  [...customs].reverse().forEach((w,ri)=>{
+    const idx=customs.length-1-ri;
+    const el=document.createElement('div');
+    el.className='mw-item';
+    el.innerHTML=`<div class="mw-body"><div class="mw-indo">${w.indo}</div>
+      <div class="mw-sub">${w.kr}${w.read?' · '+w.read:''}</div></div>
+      <button class="mw-del" onclick="delCustom(event,${idx})">삭제</button>`;
+    el.onclick=(e)=>{ if(!e.target.closest('.mw-del')) openModal(w); };
+    list.appendChild(el);
+  });
+}
+
+function doAdd(){
+  const indo=document.getElementById('ai').value.trim();
+  const kr=document.getElementById('ak').value.trim();
+  if(!indo||!kr){ toast('인도네시아어와 한국어 뜻은 필수입니다!'); return; }
+
+  const read=document.getElementById('ar').value.trim();
+  const sit=document.getElementById('as').value.trim();
+  const exI=document.getElementById('aei').value.trim();
+  const exK=document.getElementById('aek').value.trim();
+  const memo=document.getElementById('am').value.trim();
+
+  S.custom.push({
+    id:'c'+Date.now(), cat:'custom',
+    indo, read, kr, memo,
+    sits:(exI||exK||sit)?[{tag:sit||'직접 추가',indo:exI||indo,read,kr:exK||kr}]:[],
+  });
+  save();
+  toast('✅ 추가됐어요!');
+  ['ai','ar','ak','as','aei','aek','am'].forEach(id=>{ document.getElementById(id).value=''; });
+  renderMyWords(); renderHome();
+}
+
+function delCustom(e,idx){
+  e.stopPropagation();
+  if(!confirm('삭제할까요?')) return;
+  S.custom.splice(idx,1); save();
+  renderMyWords(); renderHome();
+  toast('삭제됐어요');
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════════ */
+let _curModal=null;
+const catInfo={
+  basic:{lbl:'📗 기초회화',col:'var(--teal)'},
+  safety:{lbl:'🦺 안전수칙',col:'var(--red)'},
+  daily:{lbl:'🌴 일상생활',col:'var(--gold)'},
+  supplement:{lbl:'📖 보충자료',col:'#a78bfa'},
+  ebs:{lbl:'📺 EBS교재',col:'#f97316'},
+  vocab:{lbl:'📝 단어집',col:'#8b5cf6'},
+  custom:{lbl:'✏️ 내가 추가',col:'var(--blue)'},
+};
+
+function openModal(w){
+  _curModal=w;
+  const info=catInfo[w.cat]||catInfo.basic;
+  document.getElementById('sh-cat').textContent=info.lbl+(w.sub?' · '+w.sub:'');
+  document.getElementById('sh-cat').style.color=info.col;
+  document.getElementById('sh-indo').textContent=w.indo;
+  document.getElementById('sh-read').textContent=w.read?'발음: '+w.read:'';
+  document.getElementById('sh-kr').textContent='뜻: '+w.kr;
+
+  // bookmark
+  const bm=document.getElementById('sh-bm-btn');
+  const isBM=S.bookmarks.includes(w.id);
+  bm.textContent=isBM?'★':'☆'; bm.classList.toggle('on',isBM);
+
+  // situations (sit 예문 + 듣기 버튼)
+  const sits=document.getElementById('sh-sits'); sits.innerHTML='';
+  (w.sits||[]).forEach(s=>{
+    const el=document.createElement('div');
+    el.className='sit-item';
+    const indoSafe=s.indo.replace(/'/g,"\\'");
+    el.innerHTML=`<div class="sit-speak-row">
+        <div class="sit-tag">${s.tag}</div>
+        <button class="speak-sm" onclick="speakIndo('${indoSafe}',this)">🔊</button>
+      </div>
+      <div class="sit-indo">${s.indo}</div>
+      ${s.read?`<div class="sit-read">발음: ${s.read}</div>`:''}
+      <div class="sit-kr">${s.kr}</div>`;
+    sits.appendChild(el);
+  });
+  if(!(w.sits||[]).length) sits.innerHTML='<div style="font-size:12px;color:var(--txt3);padding:6px 0">예문이 없습니다</div>';
+
+  // memo
+  const mw=document.getElementById('sh-memo-wrap');
+  mw.style.display=w.memo?'block':'none';
+  if(w.memo) document.getElementById('sh-memo').textContent=w.memo;
+
+  // done button
+  const inToday=S.todayIds.includes(w.id);
+  const isDone=S.todayDone.includes(w.id);
+  const doneBtn=document.getElementById('sh-done-btn');
+  doneBtn.style.display=inToday?'block':'none';
+  if(inToday) doneBtn.textContent=isDone?'✅ 이미 완료됨':'⬜ 학습 완료 체크';
+
+  // TTS 메인 버튼 설정
+  const mainBtn=document.getElementById('sh-speak-main');
+  if(mainBtn){
+    mainBtn.textContent='🔊 듣기';
+    mainBtn.classList.remove('speaking');
+    mainBtn.onclick=()=>speakIndo(w.indo, mainBtn);
+  }
+  // TTS 속도 슬라이더 표시
+  const ctrl=document.getElementById('tts-control');
+  if(ctrl) ctrl.style.display=TTS.supported?'flex':'none';
+
+  // 기존 TTS 정지
+  if(TTS.synth&&TTS.synth.speaking){ TTS.synth.cancel(); ttsResetAllBtns(); }
+
+  document.getElementById('overlay').classList.add('show');
+}
+
+function markDoneFromModal(){
+  if(!_curModal) return;
+  const id=_curModal.id;
+  if(!S.todayIds.includes(id)) return;
+  if(!S.todayDone.includes(id)){
+    S.todayDone.push(id); updateStreak(); save();
+    document.getElementById('sh-done-btn').textContent='✅ 이미 완료됨';
+    toast('✅ 학습 완료!');
+    renderHome(); renderToday();
+  }
+}
+
+function toggleBM(){
+  if(!_curModal) return;
+  const id=_curModal.id;
+  const idx=S.bookmarks.indexOf(id);
+  if(idx===-1){ S.bookmarks.push(id); toast('⭐ 즐겨찾기 추가!'); }
+  else{ S.bookmarks.splice(idx,1); toast('즐겨찾기 해제'); }
+  save();
+  const bm=document.getElementById('sh-bm-btn');
+  const isBM=S.bookmarks.includes(id);
+  bm.textContent=isBM?'★':'☆'; bm.classList.toggle('on',isBM);
+}
+
+function closeOverlay(){
+  const ov=document.getElementById('overlay');
+  const sh=document.getElementById('sheet');
+  if(TTS.synth&&TTS.synth.speaking){ TTS.synth.cancel(); ttsResetAllBtns(); }
+  ov.classList.add('closing');
+  if(sh) sh.classList.add('closing');
+  setTimeout(()=>{
+    ov.classList.remove('show','closing');
+    if(sh) sh.classList.remove('closing');
+  },200);
+}
+function onOverlayClick(e){ if(e.target===document.getElementById('overlay')) closeOverlay(); }
+
+/* ══════════════════════════════════════════════════
+   SEARCH
+══════════════════════════════════════════════════ */
+let _searchOpen=false;
+function toggleSearch(){
+  _searchOpen=!_searchOpen;
+  document.getElementById('search-bar').classList.toggle('show',_searchOpen);
+  if(_searchOpen) document.getElementById('search-input').focus();
+  else{ clearSearch(); }
+}
+function clearSearch(){
+  document.getElementById('search-input').value='';
+  if(_searchOpen){ toggleSearch(); }
+  // restore current tab
+  renderLesson();
+}
+function onSearch(q){
+  if(!q.trim()){ renderLesson(); return; }
+  q=q.toLowerCase();
+  const results=allWords().filter(w=>
+    w.indo.toLowerCase().includes(q)||
+    w.kr.includes(q)||
+    (w.read&&w.read.includes(q))
+  );
+  // render results in lesson list
+  goTab('lesson',false);
+  const list=document.getElementById('llist'); list.innerHTML='';
+  if(!results.length){
+    list.innerHTML=`<div class="empty"><div class="eico">🔍</div><div class="etxt">"${q}" 검색 결과가 없어요</div></div>`;
+    return;
+  }
+  const catLbl={basic:'기초회화',safety:'안전수칙',daily:'일상생활',supplement:'보충자료',ebs:'EBS교재',vocab:'단어집',custom:'내가 추가'};
+  const badgeCls={basic:'bb',safety:'bs',daily:'bd',supplement:'bsp',ebs:'bebs',vocab:'bvoc',custom:'bc'};
+  results.forEach(w=>{
+    const card=document.createElement('div');
+    card.className='lcard'+(w.cat==='vocab'?' vocab-card':'');
+    card.innerHTML=`<div class="lcard-bar bar-${w.cat}"></div>
+      <div class="lcard-inner">
+        <div class="lcard-top">
+          <div class="lc-indo">${w.indo}</div>
+          <div class="lc-badge ${badgeCls[w.cat]}">${catLbl[w.cat]||''}${w.sub?' · '+w.sub:''}</div>
+        </div>
+        <div class="lc-read">${w.read?'발음: '+w.read:''}</div>
+        <div class="lc-kr">뜻: ${w.kr}</div>
+      </div>`;
+    card.onclick=()=>openModal(w);
+    list.appendChild(card);
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   TAB NAVIGATION
+══════════════════════════════════════════════════ */
+const TABS=['home','today','lesson','add'];
+function goTab(tab, doRender=true){
+  TABS.forEach(t=>{
+    document.getElementById('sc-'+t).classList.toggle('active',t===tab);
+    document.getElementById('nb-'+t).classList.toggle('active',t===tab);
+  });
+  if(!doRender) return;
+  if(tab==='home')   renderHome();
+  if(tab==='today')  renderToday();
+  if(tab==='lesson') renderLesson();
+  if(tab==='add')    renderMyWords();
+}
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),2000);
+}
+
+/* ══════════════════════════════════════════════════
+   PWA INSTALL
+══════════════════════════════════════════════════ */
+let _deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); _deferredPrompt=e;
+  if(!localStorage.getItem('install_dismissed')){
+    document.getElementById('install-banner').classList.add('show');
+  }
+});
+document.getElementById('ib-install-btn').onclick=async()=>{
+  if(!_deferredPrompt) return;
+  _deferredPrompt.prompt();
+  const r=await _deferredPrompt.userChoice;
+  _deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('show');
+};
+function dismissInstall(){
+  localStorage.setItem('install_dismissed','1');
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+/* ══════════════════════════════════════════════════
+   SERVICE WORKER
+══════════════════════════════════════════════════ */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+load();
+pickToday();
+renderHome();
+
+/* ══════════════════════════════════════════════════
+   TTS — 인도네시아어 발음 듣기 (Web Speech API)
+══════════════════════════════════════════════════ */
+const TTS = {
+  synth: window.speechSynthesis || null,
+  speed: 0.9,
+  supported: !!window.speechSynthesis,
+  voices: [],
+  indoVoice: null,
+  _speaking: false,
+  _loadTried: false,
+};
+
+/* 인도네시아어 목소리 로드 */
+function ttsLoadVoices() {
+  if (!TTS.synth) return;
+  TTS.voices = TTS.synth.getVoices();
+  // id (인도네시아) 우선, 없으면 ms-ID, 없으면 첫번째 목소리
+  TTS.indoVoice =
+    TTS.voices.find(v => v.lang === 'id-ID') ||
+    TTS.voices.find(v => v.lang && v.lang.startsWith('id')) ||
+    TTS.voices.find(v => v.lang === 'ms-MY') ||  // 말레이어 유사
+    null;
+}
+
+if (TTS.synth) {
+  ttsLoadVoices();
+  if (TTS.voices.length === 0) {
+    TTS.synth.addEventListener('voiceschanged', ttsLoadVoices);
+  }
+}
+
+/* 텍스트 읽기 핵심 함수 */
+function speakIndo(text, btnEl) {
+  if (!TTS.supported) { toast('⚠️ 이 브라우저는 TTS를 지원하지 않아요'); return; }
+  if (!text || !text.trim()) return;
+
+  // 현재 재생 중이면 정지
+  if (TTS.synth.speaking) {
+    TTS.synth.cancel();
+    ttsResetAllBtns();
+    if (TTS._lastText === text) { TTS._lastText = ''; return; }
+  }
+
+  TTS._lastText = text;
+
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang  = 'id-ID';
+  utt.rate  = TTS.speed;
+  utt.pitch = 1.0;
+  utt.volume= 1.0;
+  if (TTS.indoVoice) utt.voice = TTS.indoVoice;
+
+  // 버튼 상태 표시
+  const btn = btnEl || ttsGetActiveSpeakBtn();
+  if (btn) { btn.classList.add('speaking'); btn.textContent = '⏹ 정지'; }
+
+  utt.onend = () => {
+    TTS._lastText = '';
+    ttsResetAllBtns();
+  };
+  utt.onerror = () => {
+    TTS._lastText = '';
+    ttsResetAllBtns();
+  };
+
+  TTS.synth.speak(utt);
+}
+
+/* 모달 메인 버튼 — 현재 표시된 단어 읽기 */
+function speakText(text, fromMainBtn) {
+  const indo = document.getElementById('sh-indo')?.textContent || '';
+  speakIndo(indo, fromMainBtn ? document.getElementById('sh-speak-main') : null);
+}
+
+/* 속도 업데이트 */
+function updateSpeed(val) {
+  TTS.speed = parseFloat(val);
+  document.getElementById('tts-speed-val').textContent = val + 'x';
+  if (TTS.synth?.speaking) TTS.synth.cancel();
+}
+
+/* 버튼 초기화 */
+function ttsResetAllBtns() {
+  document.querySelectorAll('.speak-btn.speaking,.speak-sm.speaking').forEach(b => {
+    b.classList.remove('speaking');
+    // 아이콘 복구
+    if (b.classList.contains('speak-btn')) b.textContent = '🔊 듣기';
+    else b.textContent = b.dataset.full ? '🔊 듣기' : '🔊';
+  });
+  const main = document.getElementById('sh-speak-main');
+  if (main) main.textContent = '🔊 듣기';
+}
+
+function ttsGetActiveSpeakBtn() {
+  return document.querySelector('.speak-btn:not(#sh-speak-main)') || null;
+}
+
+/* escQ — JS 문자열 안전 이스케이프 (onclick 안에 들어가는 텍스트용) */
+function escQ(str) {
+  if (!str) return '';
+  return str.replace(/\\/g, '\\\\').replace(/'/g, "\'").replace(/"/g, '&quot;');
+}
+
+
+
+</script>
+</body>
+</html>
